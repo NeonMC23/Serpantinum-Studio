@@ -55,8 +55,10 @@ No other face consumes `moduleColor`, and the helper does not exist upstream at 
 The installed `settings.json` additionally contains:
 
 ```json
-"moduleColors": { "kb": { "background": "#78966C" } },
-"groupColors": { "g_kb": "#78966C", "g_sysmon": "#73958D" }
+{
+  "moduleColors": { "kb": { "background": "#78966C" } },
+  "groupColors": { "g_kb": "#78966C", "g_sysmon": "#73958D" }
+}
 ```
 
 `groupColors` is written by the Guide (`guide/bar/general/BarGeneralState.qml`) and is valid upstream

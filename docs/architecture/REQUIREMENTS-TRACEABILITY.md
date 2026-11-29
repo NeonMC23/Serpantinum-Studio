@@ -2,7 +2,7 @@
 
 Maps every acceptance criterion from the approved PRS to a design element and a test surface.
 Statuses: **Covered** (design exists), **Conditional** (depends on an upstream PR being present at
-runtime, gated by capability), **Proposed change** (interpretation amendment, see §3).
+runtime, gated by capability), **Amendment** (approved interpretation change, see §3).
 
 ## 1. Functional requirements
 
@@ -18,7 +18,7 @@ runtime, gated by capability), **Proposed change** (interpretation amendment, se
 | MOD-5 | Bar variants remain legible | ADR-002, TESTING §6 | L4 variant matrix | Covered |
 | PRV-1 | Editing never changes active config | ADR-003 §3.2 | L3 config hash | Covered |
 | PRV-2 | Preview reuses real rendering | ADR-003 | L4 fidelity | Covered |
-| PRV-3 | Documented states can be previewed | ADR-003, PREVIEW contract | L3/L4 scenarios | Conditional (PR-3) |
+| PRV-3 | Documented states can be previewed | ADR-003, PREVIEW contract §9 | L3/L4 scenarios | Conditional (PR-3); without it: base-state only, disabled scenarios, live/demo badges |
 | PRV-4 | Preview always identified as unapplied | SYSTEM-OVERVIEW §5 | L7 | Covered |
 | THM-1 | Create/duplicate/edit/save locally | ADR-004, THEME-FORMAT | L1/L3 | Covered |
 | THM-2 | Invalid/unsafe imports rejected with reasons | ADR-004, schema | L1 fixtures | Covered |
@@ -54,7 +54,9 @@ runtime, gated by capability), **Proposed change** (interpretation amendment, se
 | Clear errors | Outcome vocabulary, conflict reports |
 | Modular architecture | Six QML singletons, manifest-driven UI |
 
-## 3. Interpretation changes proposed (not scope changes)
+All six interpretation changes below were **approved on 2026-11-30** (see `DECISIONS.md`, PRS-A1).
+
+## 3. Interpretation amendments (approved 2026-11-30)
 
 | # | Original | Proposed interpretation | Why |
 |---|---|---|---|
