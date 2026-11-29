@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://serpantinum.studio/schema/sstudio-theme-v1.json",
+  "title": "Serpantinum Studio Theme",
+  "description": "Portable visual theme document for Serpantinum Studio. Data only; no code, URLs or external resources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "metadata"],
+  "properties": {
+    "$schema": { "type": "string", "maxLength": 200 },
+    "schemaVersion": { "const": 1 },
+    "kind": { "const": "serpantinum-studio-theme" },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "compatibility": { "$ref": "#/$defs/compatibility" },
+    "bar": { "$ref": "#/$defs/bar" },
+    "theme": { "$ref": "#/$defs/theme" },
+    "palette": { "$ref": "#/$defs/palette" }
+  },
+  "anyOf": [
+    { "required": ["bar"] },
+    { "required": ["theme"] },
+    { "required": ["palette"] }
+  ],
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"
+    },
+    "moduleId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,23}$"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "background",
+        "foreground",
+        "accent",
+        "border",
+        "hoverBackground",
+        "hoverForeground",
+        "activeBackground",
+        "activeForeground"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[^\\u0000-\\u001F]+$" },
+        "description": { "type": "string", "maxLength": 280, "pattern": "^[^\\u0000-\\u001F]*$" },
+        "author": { "type": "string", "maxLength": 64, "pattern": "^[^\\u0000-\\u001F]*$" },
+        "createdWith": { "type": "string", "maxLength": 64, "pattern": "^[^\\u0000-\\u001F]*$" }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minShellVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "testedShellVersions": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" }
+        },
+        "requiresFeatures": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["barStyleResolver", "groupColorsLive", "previewState"]
+          }
+        }
+      }
+    },
+    "moduleStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "foreground": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" },
+        "border": { "$ref": "#/$defs/color" },
+        "hoverBackground": { "$ref": "#/$defs/color" },
+        "hoverForeground": { "$ref": "#/$defs/color" },
+        "activeBackground": { "$ref": "#/$defs/color" },
+        "activeForeground": { "$ref": "#/$defs/color" },
+        "radius": { "type": "integer", "minimum": 0, "maximum": 32 }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "const": "global" },
+        "global": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "height": { "type": "integer", "minimum": 24, "maximum": 96 },
+            "style": { "type": "string", "enum": ["fill", "solid"] },
+            "distinctPills": { "type": "boolean" }
+          }
+        },
+        "modules": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "$ref": "#/$defs/moduleId" },
+          "additionalProperties": { "$ref": "#/$defs/moduleStyle" }
+        },
+        "groups": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": { "type": "string", "pattern": "^g_[a-z0-9-]{1,32}$" },
+          "additionalProperties": { "$ref": "#/$defs/color" }
+        }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "elementOpacity": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "blurBackground": { "type": "boolean" },
+        "blurStyle": { "type": "string", "enum": ["blur", "liquid"] }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["colors"],
+      "properties": {
+        "apply": {
+          "type": "boolean",
+          "default": false,
+          "description": "Author suggestion only. Studio always requires explicit user confirmation before applying palette data."
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 26,
+          "properties": {
+            "base": { "$ref": "#/$defs/color" },
+            "mantle": { "$ref": "#/$defs/color" },
+            "crust": { "$ref": "#/$defs/color" },
+            "surface0": { "$ref": "#/$defs/color" },
+            "surface1": { "$ref": "#/$defs/color" },
+            "surface2": { "$ref": "#/$defs/color" },
+            "overlay0": { "$ref": "#/$defs/color" },
+            "overlay1": { "$ref": "#/$defs/color" },
+            "overlay2": { "$ref": "#/$defs/color" },
+            "subtext0": { "$ref": "#/$defs/color" },
+            "subtext1": { "$ref": "#/$defs/color" },
+            "text": { "$ref": "#/$defs/color" },
+            "blue": { "$ref": "#/$defs/color" },
+            "sapphire": { "$ref": "#/$defs/color" },
+            "sky": { "$ref": "#/$defs/color" },
+            "teal": { "$ref": "#/$defs/color" },
+            "green": { "$ref": "#/$defs/color" },
+            "yellow": { "$ref": "#/$defs/color" },
+            "peach": { "$ref": "#/$defs/color" },
+            "maroon": { "$ref": "#/$defs/color" },
+            "red": { "$ref": "#/$defs/color" },
+            "mauve": { "$ref": "#/$defs/color" },
+            "pink": { "$ref": "#/$defs/color" },
+            "flamingo": { "$ref": "#/$defs/color" },
+            "rosewater": { "$ref": "#/$defs/color" },
+            "lavender": { "$ref": "#/$defs/color" }
+          }
+        }
+      }
+    }
+  }
+}
