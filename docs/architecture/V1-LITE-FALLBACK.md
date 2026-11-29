@@ -7,6 +7,9 @@ This document evaluates what happens if that acceptance does not arrive, and rec
 It does **not** reopen the approved product definition; it states honestly what is achievable without
 it.
 
+**Status (2026-11-30): Option B approved (Q2/F1).** Option A is not shipped as a product; Option C is
+not a public policy.
+
 ## 1. What is possible with no upstream change
 
 | Capability | Without PR-1 | Without PR-2 | Without PR-3 |

@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — G2 finalization — architecture package |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | G1 `06-config-theme-runtime.md`, `ADR-005`, `ADR-008` |
 
 ## Context

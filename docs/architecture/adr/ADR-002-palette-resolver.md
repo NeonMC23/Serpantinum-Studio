@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — Q1 + Q5 — resolver contract; key name conditional on upstream acceptance and capability detection |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../CONFIGURATION-OWNERSHIP.md`, G1 `04-capability-matrix.md`, `07-integration-proposal.md` |
 
 ## Context
@@ -115,6 +116,12 @@ accentColor: root.styleColor("accent", isActive ? "active" : "base",
 ```
 
 Mechanical, one call site at a time, with the original expression preserved as fallback.
+
+### Approval status
+
+**Accepted 2026-11-30 (Q1, Q5).** `bar.moduleStyles` is the approved target key, subject to upstream
+acceptance of PR-2 and runtime capability detection. If upstream selects a different name, Studio maps
+to it internally and the theme format remains key-agnostic.
 
 ## Rationale
 

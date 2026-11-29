@@ -2,14 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposed** — awaiting user approval (G2 complete) |
+| Status | **Accepted** — G2 finalized 2026-11-30; implementation not authorized |
 | Date | 2026-11-30 |
 | Product spec | V1.0 (approved, G0) |
 | Upstream reference | `ilyamiro/serpantinum` @ `v2.6.0` (`2f62c88c`) |
 | Evidence base | [`docs/audit/`](../audit/README.md) (G1, complete) |
 | License | AGPL-3.0 |
 | Implementation status | **None.** This phase authorizes documentation only. |
-| Consistency review | **Pass** — see [`CONSISTENCY-REVIEW.md`](CONSISTENCY-REVIEW.md) |
+| Consistency review | **Pass** — see [`CONSISTENCY-REVIEW.md`](CONSISTENCY-REVIEW.md) and [`FINALIZATION-REVIEW.md`](FINALIZATION-REVIEW.md) |
+| Decision register | [`DECISIONS.md`](DECISIONS.md) |
 
 ## 1. What this architecture is
 
@@ -39,19 +40,23 @@ There is no daemon, no separate window, no Rust binary, and no runtime modificat
 | [`CONSISTENCY-REVIEW.md`](CONSISTENCY-REVIEW.md) | Cross-document review, contradictions found and fixed |
 | [`schemas/sstudio-theme.schema.json`](schemas/sstudio-theme.schema.json) | JSON Schema 2020-12 for `.sstudio.json` v1 |
 | [`ADR-INDEX.md`](ADR-INDEX.md) | Decision register, statuses, dependency order |
+| [`DECISIONS.md`](DECISIONS.md) | Approved G2 decisions (Q1–Q6, PRS amendment) and remaining decisions |
+| [`G2-COMPLETION.md`](G2-COMPLETION.md) | Completion record and authoritative commit count |
+| [`FINALIZATION-REVIEW.md`](FINALIZATION-REVIEW.md) | Finalization consistency review and resolved review points |
+| [`../planning/G3-IMPLEMENTATION-PLAN.md`](../planning/G3-IMPLEMENTATION-PLAN.md) | G3 milestones, dependencies, gates (proposal) |
 
 ## 3. ADRs
 
 | ADR | Title | Status |
 |---|---|---|
-| [001](adr/ADR-001-guide-integration.md) | Guide integration and provider contract | Proposed |
-| [002](adr/ADR-002-palette-resolver.md) | Palette resolver and styling precedence | Proposed |
-| [003](adr/ADR-003-preview-isolation.md) | Preview isolation and synthetic state contract | Proposed |
-| [004](adr/ADR-004-theme-format.md) | Theme envelope and JSON Schema | Proposed |
-| [005](adr/ADR-005-transaction-model.md) | Snapshot, apply and rollback transactions | Proposed |
-| [006](adr/ADR-006-capability-detection.md) | Capability detection and compatibility | Proposed |
-| [007](adr/ADR-007-rust-vs-qml.md) | Runtime technology (Rust vs QML) | Proposed |
-| [008](adr/ADR-008-packaging-and-upgrades.md) | Packaging, upgrades, integration durability | Proposed |
+| [001](adr/ADR-001-guide-integration.md) | Guide integration and provider contract | Accepted |
+| [002](adr/ADR-002-palette-resolver.md) | Palette resolver and styling precedence | Accepted |
+| [003](adr/ADR-003-preview-isolation.md) | Preview isolation and synthetic state contract | Accepted |
+| [004](adr/ADR-004-theme-format.md) | Theme envelope and JSON Schema | Accepted |
+| [005](adr/ADR-005-transaction-model.md) | Snapshot, apply and rollback transactions | Accepted |
+| [006](adr/ADR-006-capability-detection.md) | Capability detection and compatibility | Accepted |
+| [007](adr/ADR-007-rust-vs-qml.md) | Runtime technology (Rust vs QML) | Accepted |
+| [008](adr/ADR-008-packaging-and-upgrades.md) | Packaging, upgrades, integration durability | Accepted |
 
 ## 4. Major decisions at a glance
 
@@ -67,20 +72,26 @@ There is no daemon, no separate window, no Rust binary, and no runtime modificat
 | A8 | QML-only, plus a POSIX shell file-IO helper shipped by Studio | No Rust, no daemon, no IPC surface |
 | A9 | Public V1 requires merged upstream integration; installer patching is not a public policy | Honest distribution model (see fallback doc) |
 
-## 5. Open questions blocking implementation
+## 5. Approved decisions and remaining open items
 
-| ID | Question | Owner |
+All eight ADRs are **Accepted** (2026-11-30). The authoritative register is
+[`DECISIONS.md`](DECISIONS.md). Approval does not authorize upstream forks, branches, pull requests, or
+implementation.
+
+| ID | Item | Status |
 |---|---|---|
-| Q1 | Are the three upstream PRs accepted (at least PR-1 + PR-2)? | Project owner / upstream maintainer |
-| Q2 | If upstream declines: V1-lite, wait, or supported patch? (`V1-LITE-FALLBACK.md`) | Project owner |
-| Q3 | Installer-managed patch policy for public releases | Project owner |
-| Q4 | Packaging targets for V1 (AUR + tarball assumed) | Project owner |
-| Q5 | Does the owner accept `bar.moduleStyles` as the canonical key name? | Project owner |
-| Q6 | Guide search indexing of provider tabs (needs runtime measurement) | Implementation |
+| Q1 | Three-PR upstream strategy (provider, resolver, preview contract) | Approved |
+| Q2 / F1 | V1-lite fallback: Option B (wait, labelled developer preview only) | Approved |
+| Q3 | No automatic installer-managed upstream patches in public distributions | Approved |
+| Q4 | AUR + tarball, user registration as a separate step | Approved |
+| Q5 | `bar.moduleStyles` as target key, conditional on upstream + capability detection | Approved with conditions |
+| Q6 | Guide search indexing of provider tabs | Open — measure during implementation |
+| R1 | Authorization to begin G3 implementation | Not granted |
+| R2 | Authorization to create upstream branches/PRs | Not granted |
 
 ## 6. Amendments proposed to the product specification
 
-None to the product scope. Two interpretation changes are proposed for PRS v1.1:
+None to the product scope. Two interpretation changes were **approved** on 2026-11-30 for PRS v1.1:
 
 1. **§3.2 / D2** — "one small patch" is replaced by the approved three-PR package
    (`docs/audit/DECISIONS.md`, D-001).

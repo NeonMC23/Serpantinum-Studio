@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — Q1 — three-PR upstream integration strategy |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Supersedes | — |
 | Related | `../INTEGRATION-MODEL.md`, G1 `02-guide-integration.md`, `07-integration-proposal.md` |
 
@@ -50,6 +51,11 @@ to `tabsModel`. Studio writes that provider at install time and removes it at un
 The provider points at `StudioFallback.qml`, a component that is guaranteed to load and which
 defensively loads the real `StudioTab.qml`. A Studio defect therefore degrades to a diagnostic card
 inside the page slot instead of an empty or broken shell surface.
+
+### Approval status
+
+**Accepted 2026-11-30 (Q1).** Q6 — whether Guide's search index includes provider tabs — remains
+open and must be measured during implementation; the page must be usable without search.
 
 ## Rationale
 

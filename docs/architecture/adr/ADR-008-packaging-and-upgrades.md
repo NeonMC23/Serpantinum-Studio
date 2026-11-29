@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — Q3 + Q4 — no public installer patching; AUR + tarball |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../PACKAGING-AND-LIFECYCLE.md`, `../V1-LITE-FALLBACK.md`, `ADR-001`, G1 `02-guide-integration.md` |
 
 ## Context
@@ -138,6 +139,12 @@ Permitted alternatives, in order:
    instructions (no automation).
 3. **Distribution-maintained patch**, chosen by an independent packager with explicit disclosure —
    outside Studio's release.
+
+### Approved policies
+
+- **Q3 (2026-11-30):** no automatic installer-managed patches in public distributions.
+- **Q4 (2026-11-30):** V1 distribution is AUR + tarball, with per-user registration as a separate,
+  explicit installation step.
 
 ## Rationale
 

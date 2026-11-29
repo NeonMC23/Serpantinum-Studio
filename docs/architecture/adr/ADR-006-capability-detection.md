@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — G2 finalization — architecture package |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../COMPATIBILITY-MODEL.md`, `../CONFIGURATION-OWNERSHIP.md`, G1 `08-fr-traceability.md` |
 
 ## Context

@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — G2 finalization — architecture package |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../TRANSACTION-MODEL.md`, `../CONFIGURATION-OWNERSHIP.md`, G1 `06-config-theme-runtime.md` |
 
 ## Context
@@ -61,7 +62,7 @@ Adopt **A**. The transaction has explicit stages, a durable journal, and an on-d
   "before": { "bar.moduleStyles.kb": { "background": "#78966C" } },
   "after":  { "bar.moduleStyles.kb": { "background": "#5F7A55" } },
   "absentBefore": [],
-  "settingsBefore": { "...full parsed document..." }
+  "settingsBefore": { "theme": { "borderRadius": 8 } }
 }
 ```
 

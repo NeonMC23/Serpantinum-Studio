@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — G2 finalization — architecture package |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../THEME-FORMAT.md`, `../schemas/sstudio-theme.schema.json`, G1 `06-config-theme-runtime.md` |
 
 ## Context
@@ -47,13 +48,31 @@ Adopt `.sstudio.json` with `schemaVersion: 1`, `kind: "serpantinum-studio-theme"
 defined in `THEME-FORMAT.md`:
 
 ```json
-{ "schemaVersion": 1, "kind": "serpantinum-studio-theme", "metadata": {"name": "…"},
-  "compatibility": {…}, "bar": {…}, "theme": {…}, "palette": {…} }
+{
+  "schemaVersion": 1,
+  "kind": "serpantinum-studio-theme",
+  "metadata": { "name": "Example" },
+  "compatibility": { "minShellVersion": "2.6.0" },
+  "bar": { "global": { "height": 40 } },
+  "palette": { "apply": false, "colors": { "base": "#101713" } }
+}
 ```
 
 Validation is a four-stage pipeline: size → parse (with duplicate-key detection) → JSON Schema →
 semantic/compatibility. Unknown keys are rejected. Unknown module ids are accepted but quarantined
 (never applied). Palette data is inert until an explicit user action.
+
+### 3.1 Palette contract
+
+The palette block is limited to the **22 colours actually applied** by `ThemeBackend.applyColorObject`:
+`base`, `mantle`, `crust`, `surface0`–`surface2`, `overlay0`–`overlay2`, `text`, `subtext0`,
+`subtext1`, `blue`, `sapphire`, `peach`, `green`, `red`, `mauve`, `pink`, `yellow`, `maroon`, `teal`.
+
+The Guide editor exposes four additional names (`lavender`, `sky`, `flamingo`, `rosewater`) that the
+runtime ignores. Studio rejects them rather than writing inert keys. This keeps the schema and runtime
+in exact agreement (verified against the v2.6.0 source on 2026-11-30).
+
+The resolver (ADR-002) consumes these 22 slots only as fallbacks; it does not define new palette names.
 
 ## Rationale
 

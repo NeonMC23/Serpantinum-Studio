@@ -2,6 +2,9 @@
 
 Companion to `ADR-008`. Operational detail, not implementation.
 
+**Approved distribution (Q4, 2026-11-30):** AUR package + release tarball; per-user registration is a
+separate, explicit step. No automatic patching of Serpantinum (Q3).
+
 ## 1. Supported environment
 
 | Item | Requirement |

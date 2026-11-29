@@ -2,9 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
+| Approved | 2026-11-30 — Q1 + PRS amendment — preview state contract; PRV-3 conditional on PR-3 |
 | Date | 2026-11-30 |
-| Deciders | Project owner (pending) |
+| Deciders | Project owner |
 | Related | `../PREVIEW-AND-STATE-CONTRACT.md`, G1 `05-preview-feasibility.md` |
 
 ## Context
@@ -132,6 +133,13 @@ stateDiagram-v2
 - A face that throws at construction cannot take down Guide because it is loaded into an isolated
   `Loader` inside the page, and the page itself is loaded behind `StudioFallback.qml`.
 - Missing manifest entry → module shown as "preview not available", never a blank card.
+
+### Approval status
+
+**Accepted 2026-11-30 (Q1, PRS-A1).** PRV-3 is explicitly conditional on PR-3. Without PR-3, only
+base-state rendering with live or upstream demo data is available: the scenario control is disabled,
+values are badged as live/demo, and hover/active cannot be rendered on the face. The UI must say so and
+must not claim full preview support (`PREVIEW-AND-STATE-CONTRACT.md` §9).
 
 ## Rationale
 
