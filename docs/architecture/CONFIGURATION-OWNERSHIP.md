@@ -22,7 +22,7 @@ config": the second requires path-scoped, reversible writes.
 | `theme.elementOpacity` | int 0–100 | always | Apply theme / bar section | yes |
 | `theme.blurBackground` | bool | always | Apply theme / bar section | yes |
 | `theme.blurStyle` | enum `blur`,`liquid` | always | Apply theme / bar section | yes |
-| `theme.colors.<name>` | colour (22 names) | always, **opt-in per apply** | Only when user chooses "apply palette" | yes |
+| `theme.colors.<name>` | colour — exactly the 22 applied names (`THEME-FORMAT.md` §3.1) | always, **opt-in per apply** | Only when user chooses "apply palette" | yes |
 | `theme.activePreset` | string | never written | — | — |
 | `theme.matugen` | bool | never written | — | — |
 

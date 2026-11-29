@@ -335,7 +335,8 @@
             "pink": {
               "$ref": "#/$defs/color"
             }
-          }
+          },
+          "description": "Exactly the 22 palette names applied by ThemeBackend.applyColorObject. Editor-only names (lavender, sky, flamingo, rosewater) are rejected because Serpantinum does not apply them."
         }
       }
     }

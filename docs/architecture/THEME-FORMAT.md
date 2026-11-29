@@ -61,6 +61,28 @@ Required: `schemaVersion`, `kind`, `metadata.name`, plus at least one of `bar`, 
 | `palette.apply` | Advisory only. Studio **always** requires explicit confirmation to write palette data. |
 | `palette.colors` | Subset of the 22 palette names actually applied by `ThemeBackend`; colour values only. Editor-only names (`sky`, `lavender`, `flamingo`, `rosewater`) are rejected because Serpantinum does not apply them. |
 
+### 3.1 Palette contract (exact 22)
+
+Only the 22 names below take effect at runtime: `ThemeBackend.applyColorObject` maps them onto its
+properties (`text`/`subtext0`/`subtext1` are stored in the internal `_text`/`_subtext0`/`_subtext1`
+slots). The Studio schema accepts exactly this set and rejects anything else.
+
+| Group | Names |
+|---|---|
+| Surfaces (9) | `base`, `mantle`, `crust`, `surface0`, `surface1`, `surface2`, `overlay0`, `overlay1`, `overlay2` |
+| Text (3) | `text`, `subtext0`, `subtext1` |
+| Accents (10) | `blue`, `sapphire`, `peach`, `green`, `red`, `mauve`, `pink`, `yellow`, `maroon`, `teal` |
+
+**Editor-only, rejected by Studio:** `lavender`, `sky`, `flamingo`, `rosewater`. The upstream palette
+editor exposes 26 keys, but `applyColorObject` never reads these four, so writing them would be a
+no-op that the shell silently ignores. Studio rejects them with the reason "not applied by
+Serpantinum's runtime palette".
+
+**Relationship to the resolver (ADR-002):** the 22 colours are the fallback layer. Module roles
+(`background`, `foreground`, `accent`, …) override them per module; the resolver introduces no new
+palette names. Matugen feeds the same 22 slots, so a module override behaves identically under a static
+theme and a dynamic palette.
+
 ## 4. Validation pipeline
 
 ```mermaid
