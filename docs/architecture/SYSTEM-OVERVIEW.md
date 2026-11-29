@@ -76,8 +76,8 @@ Single process. Studio runs inside the Quickshell instance that hosts Guide.
 - No daemon, no socket, no background service (`ADR-007`).
 - File operations that QML cannot guarantee atomically are delegated to one shipped shell script,
   invoked through `Process`, mirroring the upstream `Config` writer pattern.
-- The only inter-process boundary is `scripts/settings.sh` style IPC for navigation, which Studio
-  reuses rather than reinvents.
+- The only IPC with the shell is the existing `scripts/settings.sh` navigation call, which Studio
+  reuses rather than reinvents. The file-IO helper is a short-lived local child process, not a service.
 
 ## 4. Directory layout (runtime)
 

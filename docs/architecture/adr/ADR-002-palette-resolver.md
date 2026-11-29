@@ -165,8 +165,9 @@ E adds a parallel inheritance path for no benefit.
 
 ## Implementation implications
 
-- PR-2 is split into: (a) resolver + `groupId` + no-op fallback; (b) per-module routing commits by
-  module family; (c) docs + golden-image fixtures.
+- PR-2 is split into: (a) resolver + `groupId` + no-op fallback + an optional `override` argument
+  used by preview (ADR-003); (b) per-module routing commits by module family; (c) docs +
+  golden-image fixtures.
 - Studio must not write `bar.moduleStyles` unless `BarStyleResolver.available` is true
   (`ADR-006`).
 - The prototype key `bar.moduleColors` is **not** adopted; it is legacy user data and is ignored

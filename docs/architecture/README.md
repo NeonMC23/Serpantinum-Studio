@@ -9,6 +9,7 @@
 | Evidence base | [`docs/audit/`](../audit/README.md) (G1, complete) |
 | License | AGPL-3.0 |
 | Implementation status | **None.** This phase authorizes documentation only. |
+| Consistency review | **Pass** — see [`CONSISTENCY-REVIEW.md`](CONSISTENCY-REVIEW.md) |
 
 ## 1. What this architecture is
 
@@ -35,6 +36,8 @@ There is no daemon, no separate window, no Rust binary, and no runtime modificat
 | [`PACKAGING-AND-LIFECYCLE.md`](PACKAGING-AND-LIFECYCLE.md) | Install layout, upgrades, patch durability, uninstall |
 | [`V1-LITE-FALLBACK.md`](V1-LITE-FALLBACK.md) | Options if upstream declines; recommendation |
 | [`REQUIREMENTS-TRACEABILITY.md`](REQUIREMENTS-TRACEABILITY.md) | FR → ADR → test mapping; interpretation changes |
+| [`CONSISTENCY-REVIEW.md`](CONSISTENCY-REVIEW.md) | Cross-document review, contradictions found and fixed |
+| [`schemas/sstudio-theme.schema.json`](schemas/sstudio-theme.schema.json) | JSON Schema 2020-12 for `.sstudio.json` v1 |
 | [`ADR-INDEX.md`](ADR-INDEX.md) | Decision register, statuses, dependency order |
 
 ## 3. ADRs

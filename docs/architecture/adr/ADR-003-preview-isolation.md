@@ -77,6 +77,10 @@ Studio constructs one descriptor per preview instance:
 | `environment` | `"dark"` \| `"light"` \| `"wallpaper"` | Frame comparison |
 | `reducedMotion` | bool | Disable preview animations |
 
+`state` and `palette` may be `null`. `null` means "use the live/default value", and the UI must label
+the value as live. In QML, `descriptor.palette` is passed to the face as `paletteOverride`; the
+resolver consults it before `bar.moduleStyles` (ADR-002).
+
 ### 3.2 Isolation model
 
 | Boundary | Enforcement |

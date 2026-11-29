@@ -109,7 +109,7 @@ stateDiagram-v2
 
 | Outcome | Meaning | UI |
 |---|---|---|
-| `written` | File contains the new values; shell not observed (not running, or no signal) | "Applied to file — restart the shell to see it" |
+| `written` | File contains the new values; no reload observed within the window | "Applied to file — the shell has not confirmed the change" |
 | `applied` | Shell emitted a configuration reload after the write | "Applied" |
 | `verified` | Applied + file read-back + shell state agree on managed paths | "Applied and verified" |
 | `failed_rolled_back` | Write or verification failed; previous values restored | "Failed — previous state restored" |
@@ -152,11 +152,16 @@ On Studio start, if `journal.json` exists and is not `committed`:
 - The snapshot referenced by an active journal is never pruned.
 - Rollbacks create their own snapshot and consume a slot.
 
-### 3.8 Serpantinum process failure
+### 3.8 Shell process failure
 
-If the shell is not running: the write is still atomic and valid; outcome is `written`. Studio records
-the pending verification and re-checks on next launch. If the shell crashes mid-apply: same rule —
-the file is either old or new, never partial; journal recovery resolves which.
+Studio runs inside the shell, so an apply cannot begin while Serpantinum is stopped. Two cases remain:
+
+- **The shell stops after the write:** Studio dies with it. The file is either old or new, never
+  partial; the journal records the stage and the next launch resolves it (recovery rules above).
+- **The shell is alive but the watcher does not fire within the window:** outcome is `written`, and
+  Studio keeps the transaction pending for later confirmation. It never claims `verified`.
+
+There is no scenario in which Studio reports success for a shell that was not running.
 
 ## Rationale
 

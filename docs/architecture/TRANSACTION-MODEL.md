@@ -7,7 +7,7 @@ Companion to `ADR-005`. Defines the observable behaviour and on-disk artefacts.
 | Verb | Definition | Evidence required |
 |---|---|---|
 | **Written** | The new bytes are atomically in `settings.json` | File hash equals planned hash |
-| **Applied** | The running shell observed the new file | `Config.settingsLoaded` or `rawSettings` change |
+| **Applied** | The running shell observed the new file (Studio runs inside it) | `Config.settingsLoaded` or `rawSettings` change |
 | **Reloaded** | The shell re-rendered the affected surfaces | Managed values present in `Config.rawSettings` after reload |
 | **Verified** | Written + applied + managed paths read back equal the plan | File + shell state agree |
 
@@ -125,7 +125,7 @@ Temp files use a `.studio-tmp-*` prefix inside the config directory and are remo
 | Shell observation | 2 s default, 5 s max |
 | Whole apply end-to-end | < 2.5 s typical |
 
-If the shell is busy or stopped, Studio reports `written` rather than blocking the UI.
+If the shell is busy and no reload is observed within the window, Studio reports `written` rather than blocking the UI. Studio cannot run while the shell is stopped.
 
 ## 9. Permissions and privacy
 

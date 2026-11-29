@@ -19,7 +19,7 @@ Guide reads one optional provider file at startup and appends valid entries to `
       "key": "studio",
       "name": "Studio",
       "icon": "󰏘",
-      "file": "file:///home/user/.local/share/serpantinum-studio/qml/StudioTab.qml"
+      "file": "file:///home/user/.local/share/serpantinum-studio/qml/StudioFallback.qml"
     }
   ]
 }

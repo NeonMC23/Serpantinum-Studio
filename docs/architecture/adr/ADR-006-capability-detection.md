@@ -59,7 +59,7 @@ Adopt **A**. Capability is computed from four inputs:
 ```json
 {
   "manifestVersion": 1,
-  "shell": { "min": "2.6.0", "tested": ["2.6.0"], "testedMax": "2.6.0" },
+  "shell": { "min": "2.6.0", "testedMinor": "2.6" },
   "global": {
     "bar.height": { "requires": [] },
     "bar.style": { "requires": [] },
@@ -68,7 +68,7 @@ Adopt **A**. Capability is computed from four inputs:
   },
   "modules": {
     "kb": {
-      "status": "full",
+      "status": "partial",
       "variants": ["button", "icon", "christmas"],
       "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
       "geometry": ["radius"],
@@ -92,7 +92,7 @@ Adopt **A**. Capability is computed from four inputs:
 flowchart TD
     V[read shell version] --> M{below min?}
     M -->|yes| RO[read-only: unsupported shell]
-    M -->|no| N{newer than testedMax?}
+    M -->|no| N{minor newer than testedMinor?}
     N -->|yes| RO2[read-only: untested shell]
     N -->|no| P[probe features]
     P --> R[intersect registry with manifest]
@@ -119,7 +119,7 @@ that answer; an unsupported role cannot be rendered by mistake because it has no
 
 ### 3.4 Read-only mode
 
-Triggered by: shell below `min`, shell above `testedMax`, missing resolver feature, provider/version
+Triggered by: shell below `min`, shell minor above `testedMinor`, missing resolver feature, provider/version
 mismatch, unparsable `settings.json`, or an active transaction conflict.
 
 In read-only mode Studio:
@@ -158,7 +158,7 @@ every upstream addition.
 
 ### Negative / costs
 
-- `testedMax` must be raised deliberately with each shell release; users on a brand-new shell get
+- `testedMinor` must be raised deliberately with each shell release; users on a brand-new shell get
   read-only until Studio updates. This is intentional friction.
 - Probes depend on upstream singletons being named as agreed in PR-2/PR-3.
 - The manifest must be kept truthful; a wrong entry is worse than a missing one.
@@ -178,8 +178,8 @@ desirable but unavailable, and the manifest is compatible with a future upstream
 
 ## Open questions
 
-- Should `testedMax` allow a "compatible patch range" (e.g. `2.6.x`) instead of exact? V1: exact
-  minor, e.g. `2.6.9` meaning "2.6.x tested".
+- Should `testedMinor` allow a "compatible patch range" (e.g. `2.6.x`) instead of exact? V1: exact minor (`"2.6"`), any patch
+  within it is accepted.
 - Should Studio offer an "enable untested writes" expert toggle? No — violates SAF-4.
 - Who updates the manifest after upstream releases? Project maintainer, covered by the release checklist.
 

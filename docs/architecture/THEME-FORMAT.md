@@ -59,7 +59,7 @@ Required: `schemaVersion`, `kind`, `metadata.name`, plus at least one of `bar`, 
 | `bar.groups.<id>` | `g_` prefix; ≤ 64; colour only. |
 | `theme.*` | Maps to `theme.borderRadius`, `theme.elementOpacity`, `theme.blurBackground`, `theme.blurStyle`. |
 | `palette.apply` | Advisory only. Studio **always** requires explicit confirmation to write palette data. |
-| `palette.colors` | Subset of the 26 known palette names (22 core + `sky`, `lavender`, `flamingo`, `rosewater`); colour values only. |
+| `palette.colors` | Subset of the 22 palette names actually applied by `ThemeBackend`; colour values only. Editor-only names (`sky`, `lavender`, `flamingo`, `rosewater`) are rejected because Serpantinum does not apply them. |
 
 ## 4. Validation pipeline
 
