@@ -113,7 +113,67 @@ The UI must not claim "light theme preview" when it only changed the surrounding
 - [ ] No timers left running after dispose.
 - [ ] Preview instances are destroyed on module switch and page unload.
 
-## 9. Explicit non-goals
+## 9. Capability without PR-3 (mandatory disclosure)
+
+PR-3 is a separate upstream contribution. Until it is present, Studio must not describe previews as
+"full", "complete", or "verified".
+
+### 9.1 Available with PR-1 + PR-2 only
+
+- Studio page reachable from Guide; module list and capability gating.
+- Real module faces, correct variant, correct geometry and bar context.
+- Base-state rendering (not hovered, not pressed, not toggled).
+- Candidate colours via `paletteOverride`, including hover/active roles as **stored values**.
+- Live values from the running shell for data the face reads (clock, weather, tray, battery, keyboard
+  locks, media metadata).
+- Upstream's built-in `isPreview` demo values may appear (e.g. Wi-Fi "Home-WiFi", volume 65 %). They
+  are upstream constants, not Studio scenarios, and must be labelled **demo state**.
+
+### 9.2 Requires PR-3
+
+- Any selectable scenario in §3 (`muted`, `charging`, `disconnected`, `caps`, `low`, `paused`, …).
+- Deterministic previews independent of the user's live system state.
+- Per-module state validation and the "simulate state" UI.
+- Isolation from live service reads for the fields a scenario covers.
+
+Hover and active **rendered** states are not covered by the current PR-3 field vocabulary. They are an
+open item (`ADR-003`): either PR-3 adds a `presentation` flag (`hovered`, `active`) or the UI presents
+hover/active as colour swatches only. Until then, Studio must not claim to preview them on the face.
+
+### 9.3 Unavailable or degraded without PR-3
+
+| Capability | State |
+|---|---|
+| Scenario selector | Visible but disabled, with the exact reason |
+| State-dependent appearance review | Unavailable; live/demo values only |
+| Contrast check for state-specific roles | Unavailable on the face; swatch only |
+| Non-deterministic previews | Possible (live data changes while editing) |
+| Weather and tray states | Live-only even with PR-3 |
+| PRV-3 acceptance | **Not met** |
+
+### 9.4 Required UI communication
+
+- Badge on the preview header: **Live data** or **Demo state (upstream)** when applicable.
+- Disabled scenario control with text: "State simulation requires the Serpantinum preview-state
+  contract (PR-3), which is not installed."
+- Advanced → Compatibility report: `previewState: absent` and the affected modules.
+- When PR-3 is absent, a developer-preview banner appears once per session:
+  "Developer preview — colours and layout only; module states are not simulated."
+- The word "verified" is reserved for the transaction outcome (`WRITTEN`/`APPLIED`/`VERIFIED`) and
+  never used for preview completeness.
+
+### 9.5 Why a developer preview is not a user-facing preview
+
+- It would implicitly claim PRV-3, which is false.
+- A style that looks correct in the default state may be unreadable when muted, charging, or
+  disconnected; users would apply changes they have never seen in the states that matter.
+- Screenshots and documentation would misrepresent the product's core promise.
+- It would create support expectations that depend on an unmerged upstream feature.
+
+A developer preview may be published **only** with the banner, the disabled controls, and a release
+note stating which requirements are unmet.
+
+## 10. Explicit non-goals
 
 - Simulating notifications, tray menus, weather data, or menu popups.
 - Emulating a different Serpantinum version's rendering.

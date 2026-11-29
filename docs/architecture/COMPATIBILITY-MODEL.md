@@ -35,7 +35,7 @@ Studio does not understand.
 | Provider tab | PR-1 | Studio appears in Guide | Page unreachable; `studio-doctor` explains |
 | `barStyleResolver` | PR-2 | per-module colours, group colours, preview palette | Colour controls hidden; style/visibility/bar-level remain |
 | `groupColorsLive` | PR-2 (implied by resolver v1) | `bar.groupColors` affects the live bar | Group colour controls hidden |
-| `previewState` | PR-3 | synthetic module states | Preview uses live data, labelled "live" |
+| `previewState` | PR-3 | synthetic module states, scenario selector | Base-state preview only; live/upstream demo data labelled; PRV-3 unmet |
 
 Feature versions are integers; Studio requires a minimum and ignores higher versions it does not know.
 
