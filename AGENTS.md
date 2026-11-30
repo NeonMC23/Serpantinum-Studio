@@ -24,6 +24,23 @@ Conversation language does not override this rule. A request written in French d
 French artefacts. French is permitted only in direct user-to-ChatGPT conversations outside this
 repository and outside project artefacts.
 
+## 1.1 Commit identity
+
+Every commit in this repository must be authored and committed as:
+
+```
+NeonMC23 <NeonMC23@users.noreply.github.com>
+```
+
+Tool names, agent names and generated addresses must never appear in author or committer fields.
+The repository hooks in `.githooks/` enforce this for commits and pushes; enable them once with:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Rewriting published history to correct an identity requires explicit owner authorization.
+
 ## 2. Scope
 
 The rule applies to every file tracked by this repository.

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Refuse to push commits attributed to a tool identity.
+set -eu
+
+expected_name="NeonMC23"
+expected_email="NeonMC23@users.noreply.github.com"
+zero="0000000000000000000000000000000000000000"
+
+[ "$(git config user.name || true)" = "$expected_name" ] || {
+    echo "push blocked: user.name must be $expected_name" >&2
+    exit 1
+}
+[ "$(git config user.email || true)" = "$expected_email" ] || {
+    echo "push blocked: user.email must be $expected_email" >&2
+    exit 1
+}
+
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue
+    if [ "$remote_sha" = "$zero" ]; then
+        range="$local_sha"
+    else
+        range="$remote_sha..$local_sha"
+    fi
+    if git log --format='%an <%ae>%n%cn <%ce>' "$range" 2>/dev/null \
+            | grep -qiE 'opencode@users\.noreply\.github\.com|^OpenCode <'; then
+        echo "push blocked: commits in $local_ref carry a tool identity" >&2
+        status=1
+    fi
+done
+exit "$status"
