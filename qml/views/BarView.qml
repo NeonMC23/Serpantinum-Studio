@@ -8,7 +8,13 @@ Item {
     id: barView
     property var backend: null
 
-    readonly property var moduleList: backend ? backend.modules() : []
+    property string search: ""
+    readonly property var moduleList: {
+        var all = backend ? backend.modules() : [];
+        if (search === "") return all;
+        var q = search.toLowerCase();
+        return all.filter(function (m) { return m.name.toLowerCase().indexOf(q) !== -1 || m.id.indexOf(q) !== -1; });
+    }
     readonly property var current: backend ? backend.moduleInfo(backend.selectedModule) : null
     readonly property var roles: current ? current.roles : []
 
@@ -36,10 +42,24 @@ Item {
             radius: 8
             color: backend ? backend.uiMantle : "#151E19"
 
-            ListView {
-                id: moduleList
+            ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 6
+                spacing: 6
+
+                TextField {
+                    Layout.fillWidth: true
+                    placeholderText: "Search modules"
+                    color: backend.uiText
+                    font.pixelSize: 11
+                    background: Rectangle { radius: 4; color: backend.uiSurface }
+                    onTextEdited: barView.search = text
+                }
+
+            ListView {
+                id: moduleList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 clip: true
                 model: barView.moduleList
                 currentIndex: {
@@ -65,7 +85,7 @@ Item {
                         Rectangle {
                             width: 7; height: 7; radius: 4
                             color: modelData.status === "none" || modelData.status === "unavailable"
-                                ? backend.uiRed
+                                ? backend.uiSubtext
                                 : (modelData.roles.length > 0 ? backend.uiGreen : backend.uiYellow)
                         }
                     }
@@ -74,11 +94,11 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             backend.selectedModule = modelData.id;
-                            backend.clearDraft();
                             backend.updatePreviewPalette(modelData.id);
                         }
                     }
                 }
+            }
             }
         }
 
@@ -96,16 +116,38 @@ Item {
                     font.bold: true
                 }
                 Label {
-                    text: barView.current ? barView.current.status : ""
+                    text: barView.current ? backend.statusLabel(barView.current.status) : ""
                     color: backend.uiSubtext
                     font.pixelSize: 10
                 }
                 Item { Layout.fillWidth: true }
                 Label {
-                    visible: backend.previewPalette && Object.keys(backend.previewPalette).length > 0
-                    text: "unsaved preview"
+                    visible: backend.moduleDirty(backend.selectedModule)
+                    text: "unsaved"
                     color: backend.uiYellow
                     font.pixelSize: 10
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                visible: !!barView.current && barView.current.variants.length > 0
+                Repeater {
+                    model: barView.current ? barView.current.variants : []
+                    delegate: Rectangle {
+                        radius: 4
+                        color: backend.uiSurface
+                        implicitWidth: variantLabel.implicitWidth + 12
+                        implicitHeight: 18
+                        Label {
+                            id: variantLabel
+                            anchors.centerIn: parent
+                            text: modelData
+                            color: backend.uiSubtext
+                            font.pixelSize: 9
+                        }
+                    }
                 }
             }
 
@@ -121,13 +163,13 @@ Item {
 
             Flickable {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: Math.min(editor.implicitHeight + 8, 430)
                 contentHeight: editor.implicitHeight
                 clip: true
 
                 ColumnLayout {
                     id: editor
-                    width: parent.width
+                    width: Math.min(parent.width, 460)
                     spacing: 8
 
                     Repeater {
@@ -136,11 +178,14 @@ Item {
                             Layout.fillWidth: true
                             label: barView.roleLabel(modelData)
                             value: backend.roleValue(backend.selectedModule, modelData)
+                            inherited: backend.roleInherited(backend.selectedModule, modelData)
+                            paletteSlots: backend.palette ? Object.keys(backend.palette).map(function (k) { return backend.palette[k]; }) : []
                             textColor: backend.uiText
                             subtextColor: backend.uiSubtext
                             surfaceColor: backend.uiSurface
                             accentColor: backend.uiAccent
                             onEdited: backend.setRole(backend.selectedModule, modelData, newValue)
+                            onResetRequested: backend.resetRole(backend.selectedModule, modelData)
                         }
                     }
 
@@ -185,16 +230,13 @@ Item {
                 Layout.fillWidth: true
                 Button {
                     text: "Apply to module"
-                    enabled: !backend.capabilities.readOnly && barView.roles.length > 0
+                    enabled: !backend.capabilities.readOnly && backend.moduleDirty(backend.selectedModule)
                     onClicked: backend.applyModule()
                 }
                 Button {
-                    text: "Discard preview"
-                    enabled: Object.keys(backend.previewPalette).length > 0
-                    onClicked: {
-                        backend.clearDraft();
-                        backend.updatePreviewPalette(backend.selectedModule);
-                    }
+                    text: "Discard"
+                    enabled: backend.moduleDirty(backend.selectedModule)
+                    onClicked: backend.discardModule(backend.selectedModule)
                 }
                 Item { Layout.fillWidth: true }
                 Label {
@@ -207,13 +249,13 @@ Item {
         }
 
         ColumnLayout {
-            Layout.preferredWidth: 360
+            Layout.preferredWidth: 420
             Layout.fillHeight: true
             spacing: 8
 
             PreviewHost {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 190
+                Layout.preferredHeight: 240
                 backend: barView.backend
                 moduleId: backend.selectedModule
                 face: barView.current ? barView.current.face : ""

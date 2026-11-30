@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 Item {
     id: themeView
@@ -47,7 +48,7 @@ Item {
                 Layout.fillWidth: true
                 implicitHeight: 74
                 radius: 8
-                color: backend.uiMantle
+                color: backend.uiSurface
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 10
@@ -95,14 +96,16 @@ Item {
             Label { text: "Import theme"; color: backend.uiText; font.pixelSize: 14; font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
+                Button {
+                    text: "Choose theme file…"
+                    onClicked: importDialog.open()
+                }
                 TextField {
                     id: importPathField
-                    Layout.fillWidth: true
-                    placeholderText: "/path/to/theme.sstudio.json"
-                    color: backend.uiText
-                    background: Rectangle { radius: 4; color: backend.uiSurface }
+                    visible: false
+                    text: ""
                 }
-                Button { text: "Import"; onClicked: { backend.importPath = importPathField.text; backend.importTheme(); } }
+                Item { Layout.fillWidth: true }
             }
 
             Label {
@@ -152,20 +155,19 @@ Item {
             Label { text: "Export current appearance"; color: backend.uiText; font.pixelSize: 14; font.bold: true }
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
-                    id: exportPathField
-                    Layout.fillWidth: true
-                    placeholderText: "/path/to/export.sstudio.json"
-                    color: backend.uiText
-                    background: Rectangle { radius: 4; color: backend.uiSurface }
-                }
                 CheckBox {
                     id: exportPaletteCheck
                     text: "Include palette"
                 }
+                Item { Layout.fillWidth: true }
                 Button {
-                    text: "Export"
-                    onClicked: backend.exportTheme(exportPathField.text, exportPaletteCheck.checked)
+                    text: "Export theme…"
+                    onClicked: exportDialog.open()
+                }
+                TextField {
+                    id: exportPathField
+                    visible: false
+                    text: ""
                 }
             }
 
@@ -196,42 +198,90 @@ Item {
                 visible: backend.library.length > 0
             }
 
-            ColumnLayout {
+            Flow {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: 8
                 Repeater {
                     model: backend.library
-                    delegate: RowLayout {
-                        Layout.fillWidth: true
-                        Label {
-                            Layout.fillWidth: true
-                            text: modelData.split("/").pop().replace(/\.sstudio\.json$/, "")
-                            color: backend.uiText
-                            font.pixelSize: 10
-                            elide: Text.ElideRight
-                        }
-                        Button {
-                            text: "Open"
-                            onClicked: backend.libraryOpen(modelData)
-                        }
-                        Button {
-                            text: "Duplicate"
-                            onClicked: backend.libraryDuplicate(modelData)
-                        }
-                        Button {
-                            text: "Rename"
-                            onClicked: {
-                                renameTarget = modelData;
-                                renameField.text = modelData.split("/").pop().replace(/\.sstudio\.json$/, "");
-                                renameRow.visible = true;
+                    delegate: Rectangle {
+                        width: 172
+                        height: 118
+                        radius: 8
+                        color: backend.uiSurface
+                        border.width: 1
+                        border.color: cardMouse.containsMouse ? backend.uiAccent : "transparent"
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            spacing: 4
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 40
+                                radius: 5
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: backend.palette.mantle || "#151E19" }
+                                    GradientStop { position: 1.0; color: backend.palette.surface1 || "#29382E" }
+                                }
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: parent.width * 0.55
+                                    height: 10
+                                    radius: 4
+                                    color: backend.palette.surface0 || "#202D25"
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: modelData.split("/").pop().replace(/\.sstudio\.json$/, "")
+                                color: backend.uiText
+                                font.pixelSize: 10
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 4
+                                Button {
+                                    text: "Apply"
+                                    font.pixelSize: 9
+                                    onClicked: backend.libraryApply(modelData)
+                                }
+                                Button {
+                                    text: "Open"
+                                    font.pixelSize: 9
+                                    onClicked: backend.libraryOpen(modelData)
+                                }
+                                Item { Layout.fillWidth: true }
+                                Button {
+                                    text: "…"
+                                    font.pixelSize: 9
+                                    onClicked: cardMenu.open()
+                                    Menu {
+                                        id: cardMenu
+                                        MenuItem { text: "Duplicate"; onTriggered: backend.libraryDuplicate(modelData) }
+                                        MenuItem {
+                                            text: "Rename"
+                                            onTriggered: {
+                                                renameTarget = modelData;
+                                                renameField.text = modelData.split("/").pop().replace(/\.sstudio\.json$/, "");
+                                                renameRow.visible = true;
+                                            }
+                                        }
+                                        MenuItem {
+                                            text: "Delete"
+                                            onTriggered: { deleteDialog.targetPath = modelData; deleteDialog.open(); }
+                                        }
+                                    }
+                                }
                             }
                         }
-                        Button {
-                            text: "Delete"
-                            onClicked: {
-                                deleteDialog.targetPath = modelData;
-                                deleteDialog.open();
-                            }
+                        MouseArea {
+                            id: cardMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.NoButton
                         }
                     }
                 }
@@ -285,6 +335,29 @@ Item {
                 color: backend.uiSubtext
                 font.pixelSize: 10
             }
+        }
+    }
+
+    FileDialog {
+        id: importDialog
+        title: "Import a Studio theme"
+        nameFilters: ["Studio themes (*.sstudio.json)", "All files (*)"]
+        onAccepted: {
+            importPathField.text = selectedFile.toString().replace(/^file:\/\//, "");
+            backend.importPath = importPathField.text;
+            backend.importTheme();
+        }
+    }
+
+    FileDialog {
+        id: exportDialog
+        title: "Export the current appearance"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "sstudio.json"
+        nameFilters: ["Studio themes (*.sstudio.json)"]
+        onAccepted: {
+            exportPathField.text = selectedFile.toString().replace(/^file:\/\//, "");
+            backend.exportTheme(exportPathField.text, exportPaletteCheck.checked);
         }
     }
 }

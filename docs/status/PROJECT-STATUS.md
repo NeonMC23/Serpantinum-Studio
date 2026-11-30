@@ -14,6 +14,16 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Release | None published |
 | Installed environment | Never modified by Studio |
 
+## Latest interface work (2026-11-30)
+
+The Studio page was rebuilt: navigation rail (Overview, Appearance, Themes, Advanced), a global editor
+with segmented controls and toggles, a master–detail module editor with search, variant chips,
+inheritance and reset, a colour picker, a theme gallery with file dialogs, and a diagnostics page.
+Five screens were captured and inspected (`docs/screenshots/`, `docs/development/VISUAL-REVIEW.md`).
+
+The interface is now a credible developer preview, not a final visual sign-off. The colour picker and
+theme-editor screens were not captured at 1.25/1.5 scale or in a light palette.
+
 ## What genuinely works
 
 - Studio page loads inside a live Quickshell runtime; detects 15 modules from `BarModuleRegistry.qml`.

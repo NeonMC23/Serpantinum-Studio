@@ -39,6 +39,7 @@ Item {
 
     property string selectedModule: "sysmon"
     property var draft: ({})
+    property var globalDraft: ({})
     property var previewPalette: ({})
     property var importedTheme: null
     property string importPath: ""
@@ -156,24 +157,105 @@ Item {
         return out;
     }
 
+    function statusLabel(status) {
+        var labels = { unavailable: "Unavailable", none: "No styling", partial: "Partially supported", full: "Supported", detected: "Detected" };
+        return labels[status] || status;
+    }
+
     function moduleInfo(id) {
         return capabilities.modules ? capabilities.modules[id] : null;
     }
 
     function roleValue(moduleId, role) {
-        if (draft[moduleId] && draft[moduleId][role] !== undefined) return draft[moduleId][role];
+        if (draft[moduleId] && Object.prototype.hasOwnProperty.call(draft[moduleId], role)) {
+            var drafted = draft[moduleId][role];
+            return drafted === null ? "" : drafted;
+        }
         var styles = (settings.bar && settings.bar.moduleStyles) ? settings.bar.moduleStyles : {};
         if (styles[moduleId] && styles[moduleId][role] !== undefined) return styles[moduleId][role];
         return "";
     }
 
+    function roleInherited(moduleId, role) {
+        var styles = (settings.bar && settings.bar.moduleStyles) ? settings.bar.moduleStyles : {};
+        return !(draft[moduleId] && Object.prototype.hasOwnProperty.call(draft[moduleId], role))
+            && !(styles[moduleId] && styles[moduleId][role] !== undefined);
+    }
+
     function setRole(moduleId, role, value) {
+        if (value !== "" && !/^#[0-9A-Fa-f]{6}$/.test(value)) return;
         var next = JSON.parse(JSON.stringify(draft));
         if (!next[moduleId]) next[moduleId] = {};
-        if (value === "") delete next[moduleId][role];
-        else next[moduleId][role] = value;
+        next[moduleId][role] = value === "" ? null : value;
         draft = next;
         updatePreviewPalette(moduleId);
+    }
+
+    function resetRole(moduleId, role) {
+        setRole(moduleId, role, "");
+    }
+
+    function moduleDirty(moduleId) {
+        return !!(draft[moduleId] && Object.keys(draft[moduleId]).length > 0);
+    }
+
+    function discardModule(moduleId) {
+        var next = JSON.parse(JSON.stringify(draft));
+        delete next[moduleId];
+        draft = next;
+        updatePreviewPalette(moduleId);
+    }
+
+    function globalValue(key) {
+        if (Object.prototype.hasOwnProperty.call(globalDraft, key)) return globalDraft[key];
+        if (key === "height") return settings.bar ? settings.bar.height : 40;
+        if (key === "style") return settings.bar ? settings.bar.style : "fill";
+        if (key === "pills") return settings.bar ? settings.bar.distinctPills : false;
+        if (key === "radius") return settings.theme ? settings.theme.borderRadius : 8;
+        if (key === "opacity") return settings.theme ? settings.theme.elementOpacity : 100;
+        if (key === "blur") return settings.theme ? settings.theme.blurBackground : false;
+        if (key === "blurStyle") return settings.theme ? settings.theme.blurStyle : "blur";
+        return "";
+    }
+
+    function setGlobal(key, value) {
+        var next = JSON.parse(JSON.stringify(globalDraft));
+        next[key] = value;
+        globalDraft = next;
+    }
+
+    function globalDirty() {
+        return Object.keys(globalDraft).length > 0;
+    }
+
+    function discardGlobal() {
+        globalDraft = ({});
+    }
+
+    function applyGlobal() {
+        var desired = {};
+        var num = function (value, min, max, fallback) {
+            var n = Number(value);
+            if (isNaN(n)) return fallback;
+            return Math.max(min, Math.min(max, Math.round(n)));
+        };
+        if (globalDraft.height !== undefined) desired["bar.height"] = num(globalDraft.height, 24, 96, 40);
+        if (globalDraft.radius !== undefined) desired["theme.borderRadius"] = num(globalDraft.radius, 0, 32, 8);
+        if (globalDraft.opacity !== undefined) desired["theme.elementOpacity"] = num(globalDraft.opacity, 0, 100, 100);
+        if (globalDraft.style !== undefined) desired["bar.style"] = globalDraft.style;
+        if (globalDraft.pills !== undefined) desired["bar.distinctPills"] = !!globalDraft.pills;
+        if (globalDraft.blur !== undefined) desired["theme.blurBackground"] = !!globalDraft.blur;
+        if (globalDraft.blurStyle !== undefined) desired["theme.blurStyle"] = globalDraft.blurStyle;
+        applyDesired(desired, "apply-global");
+    }
+
+    function setVariant(moduleId, variant) {
+        var info = moduleInfo(moduleId);
+        var key = info && info.styleKey ? info.styleKey : "";
+        if (key === "") return;
+        var desired = {};
+        desired["bar." + key] = variant;
+        applyDesired(desired, "apply-variant:" + moduleId);
     }
 
     function updatePreviewPalette(moduleId) {
@@ -198,12 +280,14 @@ Item {
         var base = "bar.moduleStyles." + moduleId;
         var any = false;
         for (var i = 0; i < roles.length; i++) {
-            var value = roleValue(moduleId, roles[i]);
-            if (value !== "") {
-                desired[base + "." + roles[i]] = value;
+            var role = roles[i];
+            var drafted = !!(draft[moduleId] && Object.prototype.hasOwnProperty.call(draft[moduleId], role));
+            var value = roleValue(moduleId, role);
+            if (drafted) {
+                desired[base + "." + role] = value === "" ? { absent: true } : value;
+                if (value !== "") any = true;
+            } else if (value !== "") {
                 any = true;
-            } else if (styles[moduleId] && styles[moduleId][roles[i]] !== undefined) {
-                desired[base + "." + roles[i]] = { absent: true };
             }
         }
         if (!any && styles[moduleId]) desired[base] = { absent: true };
@@ -338,6 +422,11 @@ Item {
         lastOutcome = result.ok ? "verified" : "written";
         if (!result.ok) lastError = "Written, but the read-back did not match the plan.";
         else clearJournal();
+        if (_pendingReason.indexOf("apply-module:") === 0) {
+            var moduleId = _pendingReason.split(":")[1];
+            discardModule(moduleId);
+        }
+        if (_pendingReason === "apply-global") discardGlobal();
         refreshSnapshots();
     }
 
@@ -399,6 +488,18 @@ Item {
         exportProc.command = [helperPath, "write-sized", path];
         exportProc.running = true;
         libraryBusy = "save";
+    }
+
+    function libraryApply(path) {
+        catProc.pendingPurpose = "library-apply";
+        catProc.command = ["cat", path];
+        catProc.running = true;
+    }
+
+    function _libraryApplyText(text) {
+        var result = Validator.validate(text, { knownModules: registry });
+        if (!result.ok) { libraryError = "Cannot apply: " + Validator.errorText(result); return; }
+        applyDesired(_desiredFromTheme(result.theme, false), "apply-theme:" + result.theme.metadata.name);
     }
 
     function libraryOpen(path) {
@@ -781,6 +882,7 @@ Item {
             if (pendingPurpose === "revert-snapshot") backend._revertWithSnapshot(catOut.text);
             else if (pendingPurpose === "recover-snapshot") backend._recoverWithSnapshot(catOut.text);
             else if (pendingPurpose === "import-theme") backend._importText(catOut.text);
+            else if (pendingPurpose === "library-apply") backend._libraryApplyText(catOut.text);
             else if (pendingPurpose === "library-duplicate") backend._libraryWriteCopy(catOut.text, pendingPath, false);
             else if (pendingPurpose === "library-rename") backend._libraryWriteCopy(catOut.text, pendingPath, true);
             pendingPurpose = "";

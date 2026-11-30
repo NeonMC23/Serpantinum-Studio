@@ -73,7 +73,8 @@
       "previewStates": [],
       "requires": {
         "barStyleResolver": 1
-      }
+      },
+      "styleKey": "menuStyle"
     },
     "workspaces": {
       "name": "Workspaces",
@@ -103,7 +104,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "workspacesStyle"
     },
     "focus": {
       "name": "Focus",
@@ -113,7 +115,8 @@
       "roles": [],
       "geometry": [],
       "previewStates": [],
-      "requires": {}
+      "requires": {},
+      "styleKey": ""
     },
     "media": {
       "name": "Media",
@@ -139,7 +142,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "mediaStyle"
     },
     "vis": {
       "name": "Visualizer",
@@ -159,7 +163,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": ""
     },
     "tray": {
       "name": "Tray",
@@ -178,7 +183,8 @@
       "previewStates": [],
       "requires": {
         "barStyleResolver": 1
-      }
+      },
+      "styleKey": "trayStyle"
     },
     "timedate": {
       "name": "Date and Time",
@@ -204,7 +210,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "timeStyle"
     },
     "info": {
       "name": "Info",
@@ -214,7 +221,8 @@
       "roles": [],
       "geometry": [],
       "previewStates": [],
-      "requires": {}
+      "requires": {},
+      "styleKey": ""
     },
     "weather": {
       "name": "Weather",
@@ -233,7 +241,8 @@
       "previewStates": [],
       "requires": {
         "barStyleResolver": 1
-      }
+      },
+      "styleKey": "weatherStyle"
     },
     "sysmon": {
       "name": "System Monitor",
@@ -262,7 +271,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "sysmonStyle"
     },
     "kb": {
       "name": "Keyboard",
@@ -292,7 +302,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "kbStyle"
     },
     "wifi": {
       "name": "Wi-Fi",
@@ -322,7 +333,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "wifiStyle"
     },
     "bt": {
       "name": "Bluetooth",
@@ -351,7 +363,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "btStyle"
     },
     "vol": {
       "name": "Volume",
@@ -381,7 +394,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "volStyle"
     },
     "bat": {
       "name": "Battery",
@@ -413,7 +427,8 @@
       "requires": {
         "barStyleResolver": 1,
         "previewState": 1
-      }
+      },
+      "styleKey": "batStyle"
     }
   }
 }
