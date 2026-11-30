@@ -10,6 +10,7 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Default branch | `main` |
 | Consolidated head | see `git log -1` on `main` |
 | Upstream reference | `ilyamiro/serpantinum` @ `v2.6.0` (`2f62c88c`); current upstream `141d791` still lacks the extension points |
+| Upstream policy | **Integration declined** — PR #645/#646 closed by maintainer; see `UPSTREAM-INTEGRATION-DECISION.md` |
 | Open upstream PRs | [#642](https://github.com/ilyamiro/serpantinum/pull/642) Guide provider (parent amended); [#645](https://github.com/ilyamiro/serpantinum/pull/645) module style resolver; [#646](https://github.com/ilyamiro/serpantinum/pull/646) preview states |
 | Release | None published |
 | Installed environment | Never modified by Studio |
@@ -74,7 +75,7 @@ qmllint:              0 errors
 
 ## Release classification
 
-**Developer Preview.** It is not a Release Candidate: PR-1/PR-2 are unmerged, PR-2/PR-3 are absent, no
+**Developer Preview / fork-only experiment.** Upstream has declined the integration contracts; native placement is not approvable in stock Serpantinum. It is not a Release Candidate: PR-1/PR-2 are unmerged, PR-2/PR-3 are absent, no
 desktop review, no AUR build. Stable V1 additionally requires merged integration and visual sign-off.
 
 ## Current blockers
