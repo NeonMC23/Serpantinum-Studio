@@ -41,10 +41,18 @@ in Settings; see `docs/user/installation.md`.
 
 | Document | Content |
 |---|---|
+| `docs/status/PROJECT-STATUS.md` | Authoritative current state and release classification |
+| `docs/product/PRODUCT-REQUIREMENTS.md` | V1 feature specification and acceptance criteria |
+| `docs/product/USER-EXPERIENCE-SPECIFICATION.md` | Screens and flows |
+| `docs/product/VISUAL-DESIGN-SPECIFICATION.md` | Design tokens and components |
+| `docs/architecture/INTEGRATION-ARCHITECTURE.md` | Settings integration decision |
+| `docs/architecture/UPSTREAM-CONTRIBUTION-PLAN.md` | PR sequence for the shell |
+| `docs/roadmap/IMPLEMENTATION-ROADMAP.md` | Product phases and gates |
+| `docs/roadmap/OVERNIGHT-CAMPAIGN-SPECIFICATION.md` | Next campaign brief |
+| `docs/testing/QUALITY-AND-ACCEPTANCE-PLAN.md` | Tests, screenshot matrix, gates |
+| `docs/audit/` | Upstream, implementation and repository audits |
 | `docs/architecture/` | Accepted architecture and ADRs |
-| `docs/audit/` | Upstream audit evidence |
 | `docs/user/` | User and installation guides |
-| `docs/development/` | Campaign log and developer notes |
 | `AGENTS.md` | Mandatory project instructions (English only) |
 
 ## License

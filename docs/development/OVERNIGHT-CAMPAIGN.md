@@ -1,5 +1,9 @@
 # Overnight Development Campaign — Log
 
+> Phase 1 (2026-11-30) consolidated all work onto `main`, retired the integrated branches, fixed CI,
+> and produced the product, UX, visual, roadmap and testing specifications. Authoritative status:
+> `docs/status/PROJECT-STATUS.md`. The sections below are the historical G3 campaign record.
+
 | Field | Value |
 |---|---|
 | Start | 2026-11-30 |
