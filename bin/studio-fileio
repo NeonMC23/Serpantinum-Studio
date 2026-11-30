@@ -1,0 +1,133 @@
+#!/bin/sh
+# studio-fileio - fixed-purpose file operations for Serpantinum Studio.
+# This helper interprets no configuration. It only performs the named primitive.
+#
+# Exit codes:
+#   0 success
+#   2 usage error
+#   3 compare-and-swap conflict
+#   4 I/O or environment error
+#   5 not found
+
+set -eu
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-studio"
+LOCK_FILE="$STATE_DIR/lock"
+
+usage() {
+    cat >&2 <<'EOF'
+Usage:
+  studio-fileio sha256 <file>
+  studio-fileio read <file>
+  studio-fileio cas-write <target> <expected-hash|absent> <content-file>
+  studio-fileio snapshot <source> <destination>
+  studio-fileio prune <directory> <keep>
+  studio-fileio version
+
+The helper never evaluates configuration content and never accepts a shell fragment.
+EOF
+    exit 2
+}
+
+require_file() {
+    [ -f "$1" ] || { echo "studio-fileio: file not found: $1" >&2; exit 5; }
+}
+
+hash_of() {
+    if [ -f "$1" ]; then
+        sha256sum "$1" | awk '{print $1}'
+    else
+        echo "absent"
+    fi
+}
+
+ensure_state() {
+    mkdir -p "$STATE_DIR" || { echo "studio-fileio: cannot create state directory" >&2; exit 4; }
+    chmod 700 "$STATE_DIR" 2>/dev/null || true
+}
+
+with_lock() {
+    ensure_state
+    if ! command -v flock >/dev/null 2>&1; then
+        echo "studio-fileio: flock is required (util-linux)" >&2
+        exit 4
+    fi
+    exec 9>"$LOCK_FILE" || { echo "studio-fileio: cannot open lock file" >&2; exit 4; }
+    flock -w 5 9 || { echo "studio-fileio: could not acquire lock" >&2; exit 4; }
+}
+
+cmd="${1:-}"
+case "$cmd" in
+    version)
+        echo "1"
+        ;;
+    sha256)
+        [ $# -eq 2 ] || usage
+        hash_of "$2"
+        ;;
+    read)
+        [ $# -eq 2 ] || usage
+        require_file "$2"
+        cat "$2"
+        ;;
+    cas-write)
+        [ $# -eq 4 ] || usage
+        target="$2"
+        expected="$3"
+        content="$4"
+        require_file "$content"
+        with_lock
+        actual="$(hash_of "$target")"
+        if [ "$actual" != "$expected" ]; then
+            echo "studio-fileio: conflict (expected $expected, found $actual)" >&2
+            exit 3
+        fi
+        dir="$(dirname "$target")"
+        mkdir -p "$dir" || exit 4
+        tmp="$dir/.studio-tmp.$$"
+        trap 'rm -f "$tmp"' EXIT INT TERM HUP
+        cat "$content" > "$tmp" || exit 4
+        chmod 644 "$tmp" 2>/dev/null || true
+        sync
+        mv -f "$tmp" "$target" || exit 4
+        trap - EXIT INT TERM HUP
+        sync
+        hash_of "$target"
+        ;;
+    snapshot)
+        [ $# -eq 3 ] || usage
+        source_file="$2"
+        destination="$3"
+        require_file "$source_file"
+        dir="$(dirname "$destination")"
+        mkdir -p "$dir" || exit 4
+        chmod 700 "$dir" 2>/dev/null || true
+        tmp="$dir/.snapshot-tmp.$$"
+        trap 'rm -f "$tmp"' EXIT INT TERM HUP
+        cp "$source_file" "$tmp" || exit 4
+        chmod 600 "$tmp" 2>/dev/null || true
+        sync
+        mv -f "$tmp" "$destination" || exit 4
+        trap - EXIT INT TERM HUP
+        sync
+        ;;
+    prune)
+        [ $# -eq 3 ] || usage
+        directory="$2"
+        keep="$3"
+        case "$keep" in
+            ''|*[!0-9]*) echo "studio-fileio: keep must be a number" >&2; exit 2 ;;
+        esac
+        [ -d "$directory" ] || exit 0
+        count="$(find "$directory" -maxdepth 1 -type f -name '*.json' | wc -l | tr -d ' ')"
+        if [ "$count" -gt "$keep" ]; then
+            remove=$((count - keep))
+            find "$directory" -maxdepth 1 -type f -name '*.json' -printf '%T@ %p\n' \
+                | sort -n | head -n "$remove" | cut -d' ' -f2- \
+                | while IFS= read -r old; do rm -f -- "$old"; done
+        fi
+        ;;
+    *)
+        usage
+        ;;
+esac
