@@ -61,6 +61,16 @@ chmod 700 "$TMP/readonly"
 # Expected: conflict (file exists, expected absent), not a write.
 check "$rc" "3" "cas-write refuses to overwrite an unexpected file"
 
+printf '{"sized":true}' > "$TMP/sized.json"
+{ printf '14\n'; cat "$TMP/sized.json"; } | "$HELPER" write-sized "$TMP/sized-out.json"
+check "$(cat "$TMP/sized-out.json")" '{"sized":true}' "sized write"
+
+set +e
+{ printf '14\n'; cat "$TMP/sized.json"; } | "$HELPER" cas-write-sized "$TMP/sized-out.json" "$h1" >/dev/null 2>&1
+rc=$?
+set -e
+check "$rc" "3" "sized cas detects conflict"
+
 if [ "$fail" -ne 0 ]; then
     echo "shell tests failed" >&2
     exit 1

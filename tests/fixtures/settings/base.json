@@ -1,0 +1,49 @@
+{
+  "general": {
+    "language": "en",
+    "uiScale": 1
+  },
+  "bar": {
+    "position": "top",
+    "height": 40,
+    "style": "fill",
+    "distinctPills": false,
+    "modules": {
+      "left": ["left", "workspaces", "media"],
+      "center": ["timedate", "info", "weather"],
+      "right": ["vis", "tray", ["sysmon", "kb", "wifi", "bt", "vol", "bat"]]
+    }
+  },
+  "theme": {
+    "activePreset": "Test",
+    "matugen": false,
+    "colors": {
+      "base": "#101713",
+      "mantle": "#151E19",
+      "crust": "#1C2821",
+      "surface0": "#202D25",
+      "surface1": "#29382E",
+      "surface2": "#35463A",
+      "overlay0": "#48584C",
+      "overlay1": "#5D6D60",
+      "overlay2": "#758477",
+      "text": "#D5DED3",
+      "subtext0": "#A1B0A0",
+      "subtext1": "#BAC6B8",
+      "blue": "#819B9B",
+      "sapphire": "#668B87",
+      "teal": "#73958D",
+      "green": "#78966C",
+      "yellow": "#B6AD7A",
+      "peach": "#C09272",
+      "red": "#C47770",
+      "maroon": "#925E59",
+      "mauve": "#A18B9B",
+      "pink": "#B18E9A"
+    },
+    "borderRadius": 8,
+    "elementOpacity": 100,
+    "blurBackground": false,
+    "blurStyle": "blur"
+  }
+}

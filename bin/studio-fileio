@@ -20,7 +20,11 @@ Usage:
   studio-fileio sha256 <file>
   studio-fileio read <file>
   studio-fileio cas-write <target> <expected-hash|absent> <content-file>
+  studio-fileio write-sized <destination>
+  studio-fileio write-private-sized <destination>
+  studio-fileio cas-write-sized <target> <expected-hash|absent>
   studio-fileio snapshot <source> <destination>
+  studio-fileio list-snapshots <directory>
   studio-fileio prune <directory> <keep>
   studio-fileio version
 
@@ -44,6 +48,15 @@ hash_of() {
 ensure_state() {
     mkdir -p "$STATE_DIR" || { echo "studio-fileio: cannot create state directory" >&2; exit 4; }
     chmod 700 "$STATE_DIR" 2>/dev/null || true
+}
+
+read_sized() {
+    # stdin: "<byte-count>\n<payload>"; writes payload to stdout.
+    IFS= read -r size || { echo "studio-fileio: missing size header" >&2; exit 4; }
+    case "$size" in
+        ''|*[!0-9]*) echo "studio-fileio: invalid size header" >&2; exit 4 ;;
+    esac
+    head -c "$size"
 }
 
 with_lock() {
@@ -93,6 +106,66 @@ case "$cmd" in
         trap - EXIT INT TERM HUP
         sync
         hash_of "$target"
+        ;;
+    write-sized)
+        [ $# -eq 2 ] || usage
+        destination="$2"
+        dir="$(dirname "$destination")"
+        mkdir -p "$dir" || exit 4
+        tmp="$dir/.studio-tmp.$$"
+        trap 'rm -f "$tmp"' EXIT INT TERM HUP
+        read_sized > "$tmp" || exit 4
+        [ -s "$tmp" ] || { echo "studio-fileio: refusing to write an empty file" >&2; exit 4; }
+        chmod 644 "$tmp" 2>/dev/null || true
+        sync
+        mv -f "$tmp" "$destination" || exit 4
+        trap - EXIT INT TERM HUP
+        sync
+        ;;
+    write-private-sized)
+        [ $# -eq 2 ] || usage
+        destination="$2"
+        dir="$(dirname "$destination")"
+        mkdir -p "$dir" || exit 4
+        chmod 700 "$dir" 2>/dev/null || true
+        tmp="$dir/.studio-tmp.$$"
+        trap 'rm -f "$tmp"' EXIT INT TERM HUP
+        read_sized > "$tmp" || exit 4
+        [ -s "$tmp" ] || { echo "studio-fileio: refusing to write an empty file" >&2; exit 4; }
+        chmod 600 "$tmp" 2>/dev/null || true
+        sync
+        mv -f "$tmp" "$destination" || exit 4
+        trap - EXIT INT TERM HUP
+        sync
+        ;;
+    cas-write-sized)
+        [ $# -eq 3 ] || usage
+        target="$2"
+        expected="$3"
+        with_lock
+        actual="$(hash_of "$target")"
+        if [ "$actual" != "$expected" ]; then
+            echo "studio-fileio: conflict (expected $expected, found $actual)" >&2
+            exit 3
+        fi
+        dir="$(dirname "$target")"
+        mkdir -p "$dir" || exit 4
+        tmp="$dir/.studio-tmp.$$"
+        trap 'rm -f "$tmp"' EXIT INT TERM HUP
+        read_sized > "$tmp" || exit 4
+        [ -s "$tmp" ] || { echo "studio-fileio: refusing to write an empty configuration" >&2; exit 4; }
+        chmod 644 "$tmp" 2>/dev/null || true
+        sync
+        mv -f "$tmp" "$target" || exit 4
+        trap - EXIT INT TERM HUP
+        sync
+        hash_of "$target"
+        ;;
+    list-snapshots)
+        [ $# -eq 2 ] || usage
+        directory="$2"
+        [ -d "$directory" ] || exit 0
+        find "$directory" -maxdepth 1 -type f -name '*.json' -printf '%T@ %p\n' | sort -rn | cut -d' ' -f2-
         ;;
     snapshot)
         [ $# -eq 3 ] || usage

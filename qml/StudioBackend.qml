@@ -1,0 +1,599 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+import "core/Validator.js" as Validator
+import "core/Capabilities.js" as Capabilities
+import "core/Transaction.js" as Transaction
+import "core/Format.js" as Format
+
+Item {
+    id: backend
+    visible: false
+
+    readonly property string home: Quickshell.env("HOME") || ""
+    readonly property string shellRoot: Quickshell.env("SERPANTINUM_DIR") || (home + "/.local/share/serpantinum/src")
+    readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/serpantinum"
+    readonly property string settingsPath: Quickshell.env("QS_SETTINGS") || (configDir + "/settings.json")
+    readonly property string providerPath: configDir + "/guide-tabs.json"
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")) + "/serpantinum-studio"
+    readonly property string snapshotsDir: stateDir + "/snapshots"
+    readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("../bin/studio-fileio")).replace(/^file:\/\//, ""))
+    readonly property string manifestPath: decodeURIComponent(String(Qt.resolvedUrl("../share/capabilities.json")).replace(/^file:\/\//, ""))
+    readonly property string studioVersion: "0.1.0-dev"
+
+    property var settings: ({})
+    property string settingsText: ""
+    property bool settingsReady: false
+    property string settingsError: ""
+
+    property var manifest: null
+    property string shellVersion: ""
+    property var registry: []
+    property bool resolverPresent: false
+    property bool previewPresent: false
+    property bool providerPresent: false
+    property var capabilities: ({ modules: {}, globals: {}, readOnly: true, reason: "Not evaluated." })
+
+    property string selectedModule: "sysmon"
+    property var draft: ({})
+    property var previewPalette: ({})
+    property var importedTheme: null
+    property string importPath: ""
+    property string importStatus: ""
+    property bool importLegacy: false
+
+    property string transactionState: "idle"
+    property string lastOutcome: ""
+    property string lastError: ""
+    property var lastPlanSummary: ({ total: 0, changed: 0, unchanged: 0 })
+    property var snapshots: []
+
+    property var _pendingPlan: null
+    property string _pendingReason: ""
+    property string _pendingExpected: ""
+    property string _pendingSnapshotPath: ""
+    property string _pendingSnapshotText: ""
+    property bool _verifyPending: false
+
+    readonly property var palette: (settings && settings.theme && settings.theme.colors) ? settings.theme.colors : ({})
+    readonly property color uiBase: palette.base || "#101713"
+    readonly property color uiMantle: palette.mantle || "#151E19"
+    readonly property color uiSurface: palette.surface0 || "#202D25"
+    readonly property color uiSurfaceAlt: palette.surface1 || "#29382E"
+    readonly property color uiText: palette.text || "#D5DED3"
+    readonly property color uiSubtext: palette.subtext0 || "#A1B0A0"
+    readonly property color uiAccent: palette.blue || "#819B9B"
+    readonly property color uiGreen: palette.green || "#78966C"
+    readonly property color uiRed: palette.red || "#C47770"
+    readonly property color uiYellow: palette.yellow || "#B6AD7A"
+
+    function cleanUrl(url) {
+        return decodeURIComponent(String(url).replace(/^file:\/\//, ""));
+    }
+
+    function readView(view) {
+        var value = typeof view.text === "function" ? view.text() : view.text;
+        return typeof value === "string" ? value : "";
+    }
+
+    function reload() {
+        settingsView.reload();
+        versionView.reload();
+        registryView.reload();
+        faceBaseView.reload();
+        previewWidgetView.reload();
+        manifestView.reload();
+        providerView.reload();
+    }
+
+    function parseSettings(text) {
+        try {
+            var parsed = JSON.parse(text);
+            if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+            settings = parsed;
+            settingsText = text;
+            settingsError = "";
+            settingsReady = true;
+            recompute();
+        } catch (e) {
+            settingsError = "settings.json: " + e.message;
+            settingsReady = false;
+        }
+    }
+
+    function parseRegistry(text) {
+        var ids = [];
+        var re = /^ {8}"([a-z0-9-]+)": \{/gm;
+        var match;
+        while ((match = re.exec(text)) !== null) {
+            if (ids.indexOf(match[1]) === -1) ids.push(match[1]);
+        }
+        registry = ids;
+    }
+
+    function recompute() {
+        var version = (readView(versionView) || "").trim();
+        if (version !== "") shellVersion = version;
+        var faceText = readView(faceBaseView);
+        resolverPresent = faceText.indexOf("BarStyleResolver") !== -1 || faceText.indexOf("moduleStyle(") !== -1 || faceText.indexOf("moduleColor(") !== -1;
+        previewPresent = faceText.indexOf("previewState") !== -1 || readView(previewWidgetView).indexOf("previewState") !== -1;
+        providerPresent = readView(providerView).indexOf("\"studio\"") !== -1;
+        if (manifest) {
+            capabilities = Capabilities.evaluate(manifest, {
+                shellVersion: shellVersion,
+                registry: registry,
+                features: { barStyleResolver: resolverPresent ? 1 : 0, previewState: previewPresent ? 1 : 0 }
+            });
+        }
+        if (selectedModule !== "" && capabilities.modules && capabilities.modules[selectedModule]) {
+            // keep selection
+        } else if (capabilities.modules) {
+            var keys = Object.keys(capabilities.modules);
+            if (keys.length > 0) selectedModule = keys.indexOf("sysmon") !== -1 ? "sysmon" : keys[0];
+        }
+    }
+
+    function modules() {
+        if (!capabilities.modules) return [];
+        var order = ["sysmon", "kb", "wifi", "bt", "vol", "bat", "workspaces", "media", "timedate", "weather", "tray", "vis", "left", "focus", "info"];
+        var out = [];
+        for (var i = 0; i < order.length; i++) {
+            if (capabilities.modules[order[i]]) out.push(capabilities.modules[order[i]]);
+        }
+        var keys = Object.keys(capabilities.modules);
+        for (var j = 0; j < keys.length; j++) {
+            if (order.indexOf(keys[j]) === -1) out.push(capabilities.modules[keys[j]]);
+        }
+        return out;
+    }
+
+    function moduleInfo(id) {
+        return capabilities.modules ? capabilities.modules[id] : null;
+    }
+
+    function roleValue(moduleId, role) {
+        if (draft[moduleId] && draft[moduleId][role] !== undefined) return draft[moduleId][role];
+        var styles = (settings.bar && settings.bar.moduleStyles) ? settings.bar.moduleStyles : {};
+        if (styles[moduleId] && styles[moduleId][role] !== undefined) return styles[moduleId][role];
+        return "";
+    }
+
+    function setRole(moduleId, role, value) {
+        var next = JSON.parse(JSON.stringify(draft));
+        if (!next[moduleId]) next[moduleId] = {};
+        if (value === "") delete next[moduleId][role];
+        else next[moduleId][role] = value;
+        draft = next;
+        updatePreviewPalette(moduleId);
+    }
+
+    function updatePreviewPalette(moduleId) {
+        var paletteOverride = {};
+        var roles = ["background", "foreground", "accent", "border", "hoverBackground", "hoverForeground", "activeBackground", "activeForeground"];
+        for (var i = 0; i < roles.length; i++) {
+            var v = roleValue(moduleId, roles[i]);
+            if (v !== "") paletteOverride[roles[i]] = v;
+        }
+        previewPalette = paletteOverride;
+    }
+
+    function clearDraft() {
+        draft = ({});
+        previewPalette = ({});
+    }
+
+    function desiredFromDraft(moduleId) {
+        var desired = {};
+        var roles = ["background", "foreground", "accent", "border", "hoverBackground", "hoverForeground", "activeBackground", "activeForeground"];
+        var styles = (settings.bar && settings.bar.moduleStyles) ? settings.bar.moduleStyles : {};
+        var base = "bar.moduleStyles." + moduleId;
+        var any = false;
+        for (var i = 0; i < roles.length; i++) {
+            var value = roleValue(moduleId, roles[i]);
+            if (value !== "") {
+                desired[base + "." + roles[i]] = value;
+                any = true;
+            } else if (styles[moduleId] && styles[moduleId][roles[i]] !== undefined) {
+                desired[base + "." + roles[i]] = { absent: true };
+            }
+        }
+        if (!any && styles[moduleId]) desired[base] = { absent: true };
+        var radius = roleValue(moduleId, "radius");
+        if (radius !== "" && radius !== undefined) desired[base + ".radius"] = Number(radius);
+        return desired;
+    }
+
+    function applyModule(moduleId) {
+        var id = moduleId || selectedModule;
+        var desired = desiredFromDraft(id);
+        applyDesired(desired, "apply-module:" + id);
+    }
+
+    function applyDesired(desired, reason) {
+        if (capabilities.readOnly) {
+            lastError = capabilities.reason;
+            lastOutcome = "blocked";
+            return;
+        }
+        var plan = Transaction.plan(settings, desired);
+        var summary = Transaction.summarizePlan(plan);
+        lastPlanSummary = summary;
+        if (summary.changed === 0) {
+            lastOutcome = "no-change";
+            return;
+        }
+        _pendingPlan = plan;
+        _pendingReason = reason;
+        _pendingExpected = "";
+        _pendingSnapshotPath = "";
+        _pendingSnapshotText = "";
+        transactionState = "hashing";
+        lastError = "";
+        hashProc.command = [helperPath, "sha256", settingsPath];
+        hashProc.running = true;
+    }
+
+    function _hashDone(code, text) {
+        if (code !== 0) {
+            transactionState = "idle";
+            lastOutcome = "failed";
+            lastError = "Could not read the configuration hash.";
+            return;
+        }
+        _pendingExpected = text.trim();
+        var snapshot = {
+            schemaVersion: 1,
+            id: "snap-" + Date.now(),
+            createdAt: new Date().toISOString(),
+            reason: _pendingReason,
+            studioVersion: studioVersion,
+            shellVersion: shellVersion,
+            settingsHashBefore: _pendingExpected,
+            managedPaths: _pendingPlan.managedPaths,
+            before: _pendingPlan.before,
+            after: _pendingPlan.after,
+            settingsBefore: settings
+        };
+        _pendingSnapshotPath = snapshotsDir + "/" + snapshot.id + ".json";
+        _pendingSnapshotText = JSON.stringify(snapshot, null, 2);
+        transactionState = "snapshotting";
+        snapshotProc.command = [helperPath, "write-private-sized", _pendingSnapshotPath];
+        snapshotProc.running = true;
+    }
+
+    function _snapshotDone(code) {
+        if (code !== 0) {
+            transactionState = "idle";
+            lastOutcome = "failed";
+            lastError = "Snapshot could not be written; nothing was applied.";
+            return;
+        }
+        var next = Transaction.applyPlan(settings, _pendingPlan);
+        var text = JSON.stringify(next, null, 2) + "\n";
+        transactionState = "writing";
+        writeProc.pendingText = text;
+        writeProc.command = [helperPath, "cas-write-sized", settingsPath, _pendingExpected];
+        writeProc.running = true;
+    }
+
+    function _writeDone(code, text) {
+        if (code === 3) {
+            transactionState = "idle";
+            lastOutcome = "conflict";
+            lastError = "settings.json changed elsewhere. Nothing was written.";
+            return;
+        }
+        if (code !== 0) {
+            transactionState = "idle";
+            lastOutcome = "failed";
+            lastError = "The configuration could not be written.";
+            return;
+        }
+        transactionState = "verifying";
+        lastOutcome = "written";
+        _verifyPending = true;
+        settingsView.reload();
+        pruneProc.command = [helperPath, "prune", snapshotsDir, "10"];
+        pruneProc.running = true;
+        verifyTimer.restart();
+    }
+
+    function _verifyNow() {
+        if (!_verifyPending || !_pendingPlan) return;
+        var result = Transaction.verify(settings, _pendingPlan);
+        _verifyPending = false;
+        transactionState = "idle";
+        lastOutcome = result.ok ? "verified" : "written";
+        if (!result.ok) lastError = "Written, but the read-back did not match the plan.";
+        refreshSnapshots();
+    }
+
+    function refreshSnapshots() {
+        listProc.command = [helperPath, "list-snapshots", snapshotsDir];
+        listProc.running = true;
+    }
+
+    function revertLast() {
+        if (!settingsReady) return;
+        listProc.pendingPurpose = "revert";
+        listProc.command = [helperPath, "list-snapshots", snapshotsDir];
+        listProc.running = true;
+    }
+
+    function _revertWithList(text) {
+        var paths = text.split("\n").filter(function (p) { return p.trim() !== ""; });
+        if (paths.length === 0) {
+            lastOutcome = "failed";
+            lastError = "No snapshot is available.";
+            return;
+        }
+        catProc.pendingPurpose = "revert-snapshot";
+        catProc.command = ["cat", paths[0]];
+        catProc.running = true;
+    }
+
+    function _revertWithSnapshot(text) {
+        try {
+            var snapshot = JSON.parse(text);
+            var plan = Transaction.restorePlan(snapshot, settings);
+            if (plan.conflicts.length > 0) {
+                lastOutcome = "conflict";
+                lastError = "Restore blocked: " + plan.conflicts.length + " path(s) changed since that snapshot.";
+                return;
+            }
+            applyDesired(plan.desired, "revert");
+        } catch (e) {
+            lastOutcome = "failed";
+            lastError = "Snapshot is unreadable: " + e.message;
+        }
+    }
+
+    function importTheme() {
+        if (importPath === "") {
+            importStatus = "Enter a path to a .sstudio.json file.";
+            return;
+        }
+        importStatus = "Reading…";
+        catProc.pendingPurpose = "import-theme";
+        catProc.command = ["cat", importPath];
+        catProc.running = true;
+    }
+
+    function _importText(text) {
+        var result = Validator.validate(text, { knownModules: registry });
+        importLegacy = result.legacy;
+        if (!result.ok) {
+            importedTheme = null;
+            importStatus = "Rejected:\n" + Validator.errorText(result);
+            return;
+        }
+        importedTheme = result.theme;
+        importStatus = "Valid theme: " + result.theme.metadata.name
+            + (result.warnings.length ? "\n" + result.warnings.length + " warning(s)" : "")
+            + (result.legacy ? "\nLegacy palette-only theme." : "");
+    }
+
+    function _desiredFromTheme(theme, includePalette) {
+        var desired = {};
+        if (theme.bar && theme.bar.global) {
+            if (theme.bar.global.height !== undefined) desired["bar.height"] = theme.bar.global.height;
+            if (theme.bar.global.style !== undefined) desired["bar.style"] = theme.bar.global.style;
+            if (theme.bar.global.distinctPills !== undefined) desired["bar.distinctPills"] = theme.bar.global.distinctPills;
+        }
+        if (theme.theme) {
+            if (theme.theme.radius !== undefined) desired["theme.borderRadius"] = theme.theme.radius;
+            if (theme.theme.elementOpacity !== undefined) desired["theme.elementOpacity"] = theme.theme.elementOpacity;
+            if (theme.theme.blurBackground !== undefined) desired["theme.blurBackground"] = theme.theme.blurBackground;
+            if (theme.theme.blurStyle !== undefined) desired["theme.blurStyle"] = theme.theme.blurStyle;
+        }
+        if (theme.bar && theme.bar.modules) {
+            var ids = Object.keys(theme.bar.modules);
+            for (var i = 0; i < ids.length; i++) {
+                var roles = Object.keys(theme.bar.modules[ids[i]]);
+                for (var r = 0; r < roles.length; r++) {
+                    desired["bar.moduleStyles." + ids[i] + "." + roles[r]] = theme.bar.modules[ids[i]][roles[r]];
+                }
+            }
+        }
+        if (theme.bar && theme.bar.groups) {
+            var groups = Object.keys(theme.bar.groups);
+            for (var g = 0; g < groups.length; g++) desired["bar.groupColors." + groups[g]] = theme.bar.groups[groups[g]];
+        }
+        if (includePalette && theme.palette && theme.palette.colors) {
+            var colors = Object.keys(theme.palette.colors);
+            for (var c = 0; c < colors.length; c++) desired["theme.colors." + colors[c]] = theme.palette.colors[colors[c]];
+        }
+        return desired;
+    }
+
+    function applyImported(includePalette) {
+        if (!importedTheme) {
+            importStatus = "Nothing to apply.";
+            return;
+        }
+        applyDesired(_desiredFromTheme(importedTheme, includePalette), "apply-theme:" + importedTheme.metadata.name);
+    }
+
+    function resetDefaults() {
+        var desired = {
+            "bar.height": 40,
+            "bar.style": "fill",
+            "bar.distinctPills": false,
+            "theme.borderRadius": 8,
+            "theme.elementOpacity": 100,
+            "theme.blurBackground": false,
+            "theme.blurStyle": "blur",
+            "bar.moduleStyles": { absent: true },
+            "bar.groupColors": { absent: true }
+        };
+        applyDesired(desired, "reset-defaults");
+    }
+
+    function exportTheme(path, includePalette) {
+        if (path === "") {
+            importStatus = "Enter an export path.";
+            return;
+        }
+        var doc = {
+            schemaVersion: 1,
+            kind: "serpantinum-studio-theme",
+            metadata: { name: "Studio export", createdWith: "serpantinum-studio/" + studioVersion },
+            compatibility: { minShellVersion: shellVersion, testedShellVersions: [shellVersion] },
+            bar: { scope: "global", global: {}, modules: {} },
+            theme: {}
+        };
+        if (settings.bar) {
+            if (settings.bar.height !== undefined) doc.bar.global.height = settings.bar.height;
+            if (settings.bar.style !== undefined) doc.bar.global.style = settings.bar.style;
+            if (settings.bar.distinctPills !== undefined) doc.bar.global.distinctPills = settings.bar.distinctPills;
+            if (settings.bar.moduleStyles) doc.bar.modules = settings.bar.moduleStyles;
+            if (settings.bar.groupColors) doc.bar.groups = settings.bar.groupColors;
+        }
+        if (settings.theme) {
+            if (settings.theme.borderRadius !== undefined) doc.theme.radius = settings.theme.borderRadius;
+            if (settings.theme.elementOpacity !== undefined) doc.theme.elementOpacity = settings.theme.elementOpacity;
+            if (settings.theme.blurBackground !== undefined) doc.theme.blurBackground = settings.theme.blurBackground;
+            if (settings.theme.blurStyle !== undefined) doc.theme.blurStyle = settings.theme.blurStyle;
+            if (includePalette && settings.theme.colors) doc.palette = { apply: false, colors: settings.theme.colors };
+        }
+        var check = Validator.validate(JSON.stringify(doc));
+        if (!check.ok) {
+            importStatus = "Export refused: " + Validator.errorText(check);
+            return;
+        }
+        exportProc.pendingText = JSON.stringify(doc, null, 2) + "\n";
+        exportProc.command = [helperPath, "write-sized", path];
+        exportProc.running = true;
+        importStatus = "Exported to " + path;
+    }
+
+    Component.onCompleted: {
+        reload();
+        refreshSnapshots();
+    }
+
+    FileView {
+        id: settingsView
+        path: backend.settingsPath
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: backend.parseSettings(backend.readView(settingsView))
+    }
+
+    FileView {
+        id: versionView
+        path: backend.shellRoot + "/version.txt"
+        onLoaded: backend.recompute()
+    }
+
+    FileView {
+        id: registryView
+        path: backend.shellRoot + "/quickshell/bar/BarModuleRegistry.qml"
+        onLoaded: { backend.parseRegistry(backend.readView(registryView)); backend.recompute(); }
+    }
+
+    FileView {
+        id: faceBaseView
+        path: backend.shellRoot + "/quickshell/bar/BarFaceBase.qml"
+        onLoaded: backend.recompute()
+    }
+
+    FileView {
+        id: previewWidgetView
+        path: backend.shellRoot + "/quickshell/guide/bar/modules/BarPreviewWidget.qml"
+        onLoaded: backend.recompute()
+    }
+
+    FileView {
+        id: providerView
+        path: backend.providerPath
+        onLoaded: backend.recompute()
+    }
+
+    FileView {
+        id: manifestView
+        path: backend.manifestPath
+        onLoaded: {
+            var text = backend.readView(manifestView);
+            try {
+                backend.manifest = JSON.parse(text);
+                backend.recompute();
+            } catch (e) {
+                backend.capabilities = { modules: {}, globals: {}, readOnly: true, reason: "Capability manifest is invalid: " + e.message };
+            }
+        }
+    }
+
+    Process {
+        id: hashProc
+        stdout: StdioCollector { id: hashOut }
+        onExited: function (code, status) { backend._hashDone(code, hashOut.text); }
+    }
+
+    Process {
+        id: snapshotProc
+        stdinEnabled: true
+        onStarted: if (backend._pendingSnapshotText !== "") write(Format.utf8Length(backend._pendingSnapshotText) + "\n" + backend._pendingSnapshotText)
+        onExited: function (code, status) { backend._snapshotDone(code); }
+    }
+
+    Process {
+        id: writeProc
+        stdinEnabled: true
+        property string pendingText: ""
+        onStarted: if (pendingText !== "") write(Format.utf8Length(pendingText) + "\n" + pendingText)
+        onExited: function (code, status) { backend._writeDone(code, ""); }
+    }
+
+    Process {
+        id: pruneProc
+    }
+
+    Process {
+        id: listProc
+        stdout: StdioCollector { id: listOut }
+        property string pendingPurpose: ""
+        onExited: function (code, status) {
+            if (code !== 0) return;
+            if (pendingPurpose === "revert") backend._revertWithList(listOut.text);
+            else {
+                backend.snapshots = listOut.text.split("\n").filter(function (p) { return p.trim() !== ""; });
+            }
+            pendingPurpose = "";
+        }
+    }
+
+    Process {
+        id: catProc
+        stdout: StdioCollector { id: catOut }
+        property string pendingPurpose: ""
+        onExited: function (code, status) {
+            if (code !== 0) {
+                backend.lastError = "File could not be read.";
+                backend.importStatus = "File could not be read.";
+                return;
+            }
+            if (pendingPurpose === "revert-snapshot") backend._revertWithSnapshot(catOut.text);
+            else if (pendingPurpose === "import-theme") backend._importText(catOut.text);
+            pendingPurpose = "";
+        }
+    }
+
+    Process {
+        id: exportProc
+        stdinEnabled: true
+        property string pendingText: ""
+        onStarted: if (pendingText !== "") write(Format.utf8Length(pendingText) + "\n" + pendingText)
+        onExited: function (code, status) {
+            if (code !== 0) backend.importStatus = "Export failed.";
+        }
+    }
+
+    Timer {
+        id: verifyTimer
+        interval: 400
+        repeat: false
+        onTriggered: backend._verifyNow()
+    }
+}
