@@ -14,7 +14,7 @@ TestCase {
         verify(!F.isHexColor("red"));
         verify(!F.isHexColor("#ABC"));
         compare(F.utf8Length("abc"), 3);
-        compare(F.utf8Length("é"), 2);
+        compare(F.utf8Length("\u00e9"), 2);
         verify(F.contrastRatio("#000000", "#FFFFFF") > 20);
         compare(F.readableOn("#000000", "#111111", "#EEEEEE"), "#EEEEEE");
     }
