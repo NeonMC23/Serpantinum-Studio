@@ -42,3 +42,23 @@ The interface is no longer the original form-first stack: it has a navigation ra
 status and entry points, a global editor with segmented controls and toggles, a master–detail module
 editor with search, variants and inheritance, a theme gallery with cards and file dialogs, and a
 diagnostics page. It is a credible developer-preview UI, not a final visual sign-off.
+
+
+## Integrated development build (PR-2) captures
+
+`docs/screenshots/pr2/` contains the same five screens captured against the PR-2 resolver branch
+(`STUDIO_MODULE=kb`). They show the intended module editor with real roles (`Background`, `Text`),
+variant chips, the module description, and the real keyboard face in the preview.
+
+## Motion
+
+- Navigation rail: 120 ms colour transition.
+- Page changes: 140 ms crossfade, disabled pages do not intercept input.
+- Module selection: 110 ms row transition.
+- No full-window slide, no animation blocks interaction.
+- Reduced-motion preference is not yet queried; animation durations are short enough to remain usable.
+
+## Remaining visual gaps
+
+Colour picker, invalid hex, hover/active preview, read-only banner, narrow layout, 1.25/1.5 scale,
+light palette, and the page inside the real Guide are still uncaptured.

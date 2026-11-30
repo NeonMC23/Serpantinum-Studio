@@ -27,7 +27,14 @@ PanelWindow {
 
     Timer {
         interval: 1800; running: true; repeat: false
-        onTriggered: win.capture()
+        onTriggered: {
+            var module = Quickshell.env("STUDIO_MODULE") || "";
+            if (module !== "" && win.page && win.page.backendRef) {
+                win.page.backendRef.selectedModule = module;
+                win.page.backendRef.updatePreviewPalette(module);
+            }
+            win.capture();
+        }
     }
 
     function capture() {

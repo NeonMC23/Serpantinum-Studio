@@ -18,6 +18,27 @@ Item {
     readonly property var current: backend ? backend.moduleInfo(backend.selectedModule) : null
     readonly property var roles: current ? current.roles : []
 
+    function moduleDescription(id) {
+        var text = {
+            sysmon: "CPU, memory, temperature and disk indicators in one compact module.",
+            kb: "Current keyboard layout, with optional lock indicators.",
+            wifi: "Connection state and network name; colours can distinguish active from idle.",
+            bt: "Adapter and device state, including connected and disabled appearances.",
+            vol: "Volume level and mute state; preview the muted and active looks.",
+            bat: "Battery level and charging state. Level colours stay semantic.",
+            workspaces: "Workspace indicators; active and occupied states remain meaningful.",
+            media: "Playback surface and controls; button fill can be styled independently.",
+            timedate: "Clock and date; the pill variant supports accent styling.",
+            weather: "Current conditions and forecast entry point.",
+            tray: "System tray icons; accent styling applies to the icon tint.",
+            vis: "Audio visualiser; background and accent are supported.",
+            left: "Menu actions; background and accent styling apply to the buttons.",
+            focus: "Focus mode indicator. This build exposes no per-module visual properties.",
+            info: "System information tile. This build exposes no per-module visual properties."
+        };
+        return text[id] || "";
+    }
+
     function roleLabel(role) {
         var labels = {
             background: "Background",
@@ -154,6 +175,14 @@ Item {
                         }
                     }
                 }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                text: barView.current ? barView.moduleDescription(barView.current.id) : ""
+                color: backend.uiSubtext
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
             }
 
             Label {

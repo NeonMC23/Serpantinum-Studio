@@ -58,7 +58,7 @@ Item {
             spacing: 0
 
             Rectangle {
-                Layout.preferredWidth: 186
+                Layout.preferredWidth: studio.width < 1050 ? 156 : 186
                 Layout.fillHeight: true
                 color: backend.uiMantle
 
@@ -88,6 +88,7 @@ Item {
                             implicitHeight: 38
                             radius: 6
                             color: studio.activeView === index ? backend.uiSurfaceAlt : (navMouse.containsMouse ? backend.uiSurface : "transparent")
+                            Behavior on color { ColorAnimation { duration: 120; easing.type: Easing.OutCubic } }
                             Rectangle {
                                 width: 3; height: parent.height - 14; radius: 2
                                 anchors.left: parent.left
@@ -100,7 +101,7 @@ Item {
                                 anchors.rightMargin: 8
                                 spacing: 0
                                 Label { text: modelData.label; color: backend.uiText; font.pixelSize: 12; font.bold: studio.activeView === index }
-                                Label { text: modelData.hint; color: backend.uiSubtext; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
+                                Label { text: modelData.hint; visible: studio.width >= 1150; color: backend.uiSubtext; font.pixelSize: 8; elide: Text.ElideRight; Layout.fillWidth: true }
                             }
                             MouseArea {
                                 id: navMouse
@@ -212,14 +213,18 @@ Item {
                     OverviewView {
                         anchors.fill: parent
                         anchors.margins: 4
-                        visible: studio.activeView === 0
+                        opacity: studio.activeView === 0 ? 1 : 0
+                        enabled: studio.activeView === 0
                         backend: backend
+                        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         onNavigate: function (page, sub) { studio.goTo(page, sub) }
                     }
 
                     Item {
                         anchors.fill: parent
-                        visible: studio.activeView === 1
+                        opacity: studio.activeView === 1 ? 1 : 0
+                        enabled: studio.activeView === 1
+                        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         ColumnLayout {
                             anchors.fill: parent
                             anchors.margins: 12
@@ -254,15 +259,19 @@ Item {
                     ThemeView {
                         anchors.fill: parent
                         anchors.margins: 12
-                        visible: studio.activeView === 2
+                        opacity: studio.activeView === 2 ? 1 : 0
+                        enabled: studio.activeView === 2
                         backend: backend
+                        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                     }
 
                     AdvancedView {
                         anchors.fill: parent
                         anchors.margins: 12
-                        visible: studio.activeView === 3
+                        opacity: studio.activeView === 3 ? 1 : 0
+                        enabled: studio.activeView === 3
                         backend: backend
+                        Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                     }
                 }
             }
