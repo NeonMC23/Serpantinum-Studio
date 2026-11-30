@@ -9,6 +9,22 @@ Item {
     property alias exportPathText: exportPathField.text
     property bool includePalette: false
 
+    property string renameTarget: ""
+
+    Dialog {
+        id: deleteDialog
+        title: "Delete theme"
+        modal: true
+        standardButtons: Dialog.Yes | Dialog.Cancel
+        property string targetPath: ""
+        anchors.centerIn: parent
+        Label {
+            text: "Delete this theme file permanently?"
+            color: backend.uiText
+        }
+        onAccepted: backend.libraryDelete(targetPath)
+    }
+
     readonly property bool matugenActive: !!(backend && backend.settings.theme
         && (backend.settings.theme.matugen === true || backend.settings.theme.activePreset === "Matugen"))
 
@@ -151,6 +167,114 @@ Item {
                     text: "Export"
                     onClicked: backend.exportTheme(exportPathField.text, exportPaletteCheck.checked)
                 }
+            }
+
+            Rectangle { Layout.fillWidth: true; height: 1; color: backend.uiSurfaceAlt }
+
+            Label { text: "Theme library"; color: backend.uiText; font.pixelSize: 14; font.bold: true }
+
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: saveNameField
+                    Layout.fillWidth: true
+                    placeholderText: "New theme name"
+                    color: backend.uiText
+                    background: Rectangle { radius: 4; color: backend.uiSurface }
+                }
+                Button {
+                    text: "Save current"
+                    enabled: saveNameField.text !== ""
+                    onClicked: backend.saveTheme(saveNameField.text, exportPaletteCheck.checked)
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: backend.uiSurfaceAlt
+                visible: backend.library.length > 0
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: backend.library
+                    delegate: RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            Layout.fillWidth: true
+                            text: modelData.split("/").pop().replace(/\.sstudio\.json$/, "")
+                            color: backend.uiText
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                        }
+                        Button {
+                            text: "Open"
+                            onClicked: backend.libraryOpen(modelData)
+                        }
+                        Button {
+                            text: "Duplicate"
+                            onClicked: backend.libraryDuplicate(modelData)
+                        }
+                        Button {
+                            text: "Rename"
+                            onClicked: {
+                                renameTarget = modelData;
+                                renameField.text = modelData.split("/").pop().replace(/\.sstudio\.json$/, "");
+                                renameRow.visible = true;
+                            }
+                        }
+                        Button {
+                            text: "Delete"
+                            onClicked: {
+                                deleteDialog.targetPath = modelData;
+                                deleteDialog.open();
+                            }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                id: renameRow
+                Layout.fillWidth: true
+                visible: false
+                TextField {
+                    id: renameField
+                    Layout.fillWidth: true
+                    color: backend.uiText
+                    background: Rectangle { radius: 4; color: backend.uiSurface }
+                }
+                Button {
+                    text: "Apply rename"
+                    onClicked: {
+                        backend.libraryRename(renameTarget, renameField.text);
+                        renameRow.visible = false;
+                    }
+                }
+                Button {
+                    text: "Cancel"
+                    onClicked: renameRow.visible = false
+                }
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: backend.libraryError !== ""
+                text: backend.libraryError
+                color: backend.uiRed
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+
+            Label {
+                Layout.fillWidth: true
+                visible: backend.library.length === 0
+                text: "No saved themes yet. Use Save current to create one."
+                color: backend.uiSubtext
+                font.pixelSize: 10
             }
 
             Rectangle { Layout.fillWidth: true; height: 1; color: backend.uiSurfaceAlt }

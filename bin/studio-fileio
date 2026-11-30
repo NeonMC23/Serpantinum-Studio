@@ -25,6 +25,7 @@ Usage:
   studio-fileio cas-write-sized <target> <expected-hash|absent>
   studio-fileio snapshot <source> <destination>
   studio-fileio list-snapshots <directory>
+  studio-fileio list-files <directory> <suffix>
   studio-fileio prune <directory> <keep>
   studio-fileio remove <file>
   studio-fileio version
@@ -161,6 +162,13 @@ case "$cmd" in
         trap - EXIT INT TERM HUP
         sync
         hash_of "$target"
+        ;;
+    list-files)
+        [ $# -eq 3 ] || usage
+        directory="$2"
+        suffix="$3"
+        [ -d "$directory" ] || exit 0
+        find "$directory" -maxdepth 1 -type f -name "*$suffix" | sort
         ;;
     list-snapshots)
         [ $# -eq 2 ] || usage

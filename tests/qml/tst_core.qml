@@ -4,6 +4,7 @@ import "../../qml/core/Format.js" as F
 import "../../qml/core/Validator.js" as V
 import "../../qml/core/Capabilities.js" as C
 import "../../qml/core/Transaction.js" as T
+import "../../qml/core/ThemeLibrary.js" as L
 
 TestCase {
     name: "Core"
@@ -150,6 +151,34 @@ TestCase {
         var next = T.applyPlan(current, p);
         verify(next.bar.moduleStyles.kb === undefined);
         verify(T.verify(next, p).ok);
+    }
+
+    function test_library_names() {
+        compare(L.uniqueName([], "Moss"), "Moss");
+        compare(L.uniqueName(["Moss"], "Moss"), "Moss 2");
+        compare(L.uniqueName(["Moss", "Moss 2"], "Moss"), "Moss 3");
+        compare(L.slugify("Mossy Bar!"), "mossy-bar");
+        compare(L.fileName("Moss", []), "moss.sstudio.json");
+        compare(L.fileName("Moss", ["moss.sstudio.json"]), "moss-2.sstudio.json");
+    }
+
+    function test_library_document_roundtrip() {
+        var settings = { bar: { height: 40, style: "fill", moduleStyles: { kb: { background: "#112233" } } }, theme: { borderRadius: 8 } };
+        var doc = L.buildDocument(settings, "Test", false, "2.6.0");
+        var r = V.validate(JSON.stringify(doc));
+        verify(r.ok, V.errorText(r));
+        compare(doc.bar.global.height, 40);
+        compare(doc.bar.modules.kb.background, "#112233");
+        verify(doc.palette === undefined);
+        var renamed = L.renameDocument(doc, "Renamed");
+        compare(renamed.metadata.name, "Renamed");
+        compare(doc.metadata.name, "Test");
+    }
+
+    function test_library_name_validation() {
+        compare(L.validateName(""), "Name is required.");
+        verify(L.validateName("ok").length === 0);
+        verify(L.validateName("bad\u0001").length > 0);
     }
 
     function test_transaction_restore_conflict() {

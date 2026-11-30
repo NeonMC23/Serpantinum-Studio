@@ -6,7 +6,8 @@ pkgdesc="Appearance customization extension for the Serpantinum bar"
 arch=('any')
 url="https://github.com/NeonMC23/Serpantinum-Studio"
 license=('AGPL-3.0-only')
-depends=('serpantinum' 'jq' 'util-linux')
+depends=('quickshell' 'jq' 'util-linux')
+optdepends=('serpantinum: the shell this extension integrates with')
 options=('!strip')
 
 source=("$pkgname-$pkgver.tar.gz")

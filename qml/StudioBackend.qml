@@ -6,6 +6,7 @@ import "core/Validator.js" as Validator
 import "core/Capabilities.js" as Capabilities
 import "core/Transaction.js" as Transaction
 import "core/Format.js" as Format
+import "core/ThemeLibrary.js" as ThemeLibrary
 
 Item {
     id: backend
@@ -49,6 +50,10 @@ Item {
     property string lastError: ""
     property var lastPlanSummary: ({ total: 0, changed: 0, unchanged: 0 })
     property var snapshots: []
+    readonly property string themesDir: (Quickshell.env("XDG_DATA_HOME") || (home + "/.local/share")) + "/serpantinum-studio/themes"
+    property var library: []
+    property string libraryError: ""
+    property string libraryBusy: ""
     property bool interrupted: false
     property var journal: null
 
@@ -341,6 +346,103 @@ Item {
         listProc.running = true;
     }
 
+    function _libraryWriteCopy(text, sourcePath, rename) {
+        var result = Validator.validate(text, { knownModules: registry });
+        if (!result.ok) { libraryError = "Library file is invalid: " + Validator.errorText(result); return; }
+        var baseName = result.theme.metadata.name;
+        var newName = rename ? catProc.pendingName : ThemeLibrary.uniqueName(libraryNames(), baseName);
+        var doc = rename ? ThemeLibrary.renameDocument(result.theme, newName)
+                         : ThemeLibrary.duplicateDocument(result.theme, newName);
+        var fileName = ThemeLibrary.fileName(newName, library.map(function (p) { return p.split("/").pop(); }));
+        var path = themesDir + "/" + fileName;
+        exportProc.pendingPurpose = "library-copy";
+        exportProc.pendingText = JSON.stringify(doc, null, 2) + "\n";
+        exportProc.command = [helperPath, "write-sized", path];
+        exportProc.running = true;
+        libraryBusy = "copy";
+        exportProc.pendingDelete = rename ? sourcePath : "";
+        exportProc.pendingNewPath = path;
+    }
+
+    function refreshLibrary() {
+        listProc.pendingPurpose = "library";
+        listProc.command = [helperPath, "list-files", themesDir, ".sstudio.json"];
+        listProc.running = true;
+    }
+
+    function _loadLibraryPaths(text) {
+        var paths = text.split("\n").filter(function (p) { return p.trim() !== ""; });
+        library = paths;
+    }
+
+    function libraryNames() {
+        return library.map(function (p) {
+            var name = p.split("/").pop().replace(/\.sstudio\.json$/, "");
+            return name;
+        });
+    }
+
+    function saveTheme(name, includePalette) {
+        var problem = ThemeLibrary.validateName(name);
+        if (problem !== "") { libraryError = problem; return; }
+        var existing = libraryNames();
+        var finalName = ThemeLibrary.uniqueName(existing, name);
+        var doc = ThemeLibrary.buildDocument(settings, finalName, includePalette, shellVersion);
+        var check = Validator.validate(JSON.stringify(doc), { knownModules: registry });
+        if (!check.ok) { libraryError = Validator.errorText(check); return; }
+        var fileName = ThemeLibrary.fileName(finalName, library.map(function (p) { return p.split("/").pop(); }));
+        var path = themesDir + "/" + fileName;
+        exportProc.pendingPurpose = "library-save";
+        exportProc.pendingDelete = "";
+        exportProc.pendingNewPath = path;
+        exportProc.pendingText = JSON.stringify(doc, null, 2) + "\n";
+        exportProc.command = [helperPath, "write-sized", path];
+        exportProc.running = true;
+        libraryBusy = "save";
+    }
+
+    function libraryOpen(path) {
+        importPath = path;
+        importTheme();
+    }
+
+    function libraryDuplicate(path) {
+        catProc.pendingPurpose = "library-duplicate";
+        catProc.pendingPath = path;
+        catProc.command = ["cat", path];
+        catProc.running = true;
+    }
+
+    function libraryRename(path, newName) {
+        var problem = ThemeLibrary.validateName(newName);
+        if (problem !== "") { libraryError = problem; return; }
+        catProc.pendingPurpose = "library-rename";
+        catProc.pendingPath = path;
+        catProc.pendingName = newName;
+        catProc.command = ["cat", path];
+        catProc.running = true;
+    }
+
+    function libraryDelete(path) {
+        removeProc.pendingPurpose = "library-delete";
+        removeProc.command = [helperPath, "remove", path];
+        removeProc.running = true;
+    }
+
+    function _afterLibraryWrite(path, deletePath) {
+        if (deletePath) {
+            removeProc.pendingPurpose = "library-replace";
+            removeProc.command = [helperPath, "remove", deletePath];
+            removeProc.running = true;
+        }
+        libraryBusy = "";
+        importPath = path;
+        refreshLibrary();
+        catProc.pendingPurpose = "library-refresh-open";
+        catProc.command = ["cat", path];
+        catProc.running = true;
+    }
+
     function clearJournal() {
         journal = null;
         interrupted = false;
@@ -556,11 +658,20 @@ Item {
 
     Process {
         id: removeProc
+        property string pendingPurpose: ""
+        onExited: function (code, status) {
+            if (code !== 0) return;
+            if (pendingPurpose === "library-delete" || pendingPurpose === "library-replace") {
+                backend.refreshLibrary();
+            }
+            pendingPurpose = "";
+        }
     }
 
     Component.onCompleted: {
         reload();
         refreshSnapshots();
+        refreshLibrary();
     }
 
     FileView {
@@ -647,6 +758,7 @@ Item {
         onExited: function (code, status) {
             if (code !== 0) return;
             if (pendingPurpose === "revert") backend._revertWithList(listOut.text);
+            else if (pendingPurpose === "library") backend._loadLibraryPaths(listOut.text);
             else {
                 backend.snapshots = listOut.text.split("\n").filter(function (p) { return p.trim() !== ""; });
             }
@@ -658,6 +770,8 @@ Item {
         id: catProc
         stdout: StdioCollector { id: catOut }
         property string pendingPurpose: ""
+        property string pendingPath: ""
+        property string pendingName: ""
         onExited: function (code, status) {
             if (code !== 0) {
                 backend.lastError = "File could not be read.";
@@ -667,6 +781,8 @@ Item {
             if (pendingPurpose === "revert-snapshot") backend._revertWithSnapshot(catOut.text);
             else if (pendingPurpose === "recover-snapshot") backend._recoverWithSnapshot(catOut.text);
             else if (pendingPurpose === "import-theme") backend._importText(catOut.text);
+            else if (pendingPurpose === "library-duplicate") backend._libraryWriteCopy(catOut.text, pendingPath, false);
+            else if (pendingPurpose === "library-rename") backend._libraryWriteCopy(catOut.text, pendingPath, true);
             pendingPurpose = "";
         }
     }
@@ -675,9 +791,24 @@ Item {
         id: exportProc
         stdinEnabled: true
         property string pendingText: ""
+        property string pendingPurpose: ""
+        property string pendingDelete: ""
+        property string pendingNewPath: ""
         onStarted: if (pendingText !== "") write(Format.utf8Length(pendingText) + "\n" + pendingText)
         onExited: function (code, status) {
-            if (code !== 0) backend.importStatus = "Export failed.";
+            if (code !== 0) {
+                backend.importStatus = "Write failed.";
+                backend.libraryError = "Write failed.";
+                backend.libraryBusy = "";
+                return;
+            }
+            if (pendingPurpose.indexOf("library") === 0 && pendingNewPath !== "") {
+                var path = pendingNewPath, del = pendingDelete;
+                pendingPurpose = ""; pendingDelete = ""; pendingNewPath = "";
+                backend._afterLibraryWrite(path, del);
+            } else {
+                pendingPurpose = "";
+            }
         }
     }
 
