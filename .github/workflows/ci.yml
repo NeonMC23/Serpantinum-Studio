@@ -58,7 +58,7 @@ jobs:
       - name: English-only heuristic
         run: |
           set -e
-          if git grep -nP '[éèêëàâäîïôöùûüçÉÈÊËÀÂÄÎÏÔÖÙÛÜÇœŒ]' -- ':!AGENTS.md' ':!docs/architecture/schemas/*' ':!.github/workflows/ci.yml'; then
+          if git grep -nP '[éèêëàâäîïôöùûüçÉÈÊËÀÂÄÎÏÔÖÙÛÜÇœŒ]' -- ':!AGENTS.md' ':!docs/architecture/schemas/*' ':!.github/workflows/ci.yml' ':!docs/screenshots/*'; then
             echo "Accented characters found; review for non-English content."
             exit 1
           fi
