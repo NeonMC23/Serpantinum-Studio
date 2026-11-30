@@ -15,13 +15,13 @@
 | M0 Bootstrap and CI | Complete | README, CI workflow, AGPL license, development layout |
 | M1 QML package and Guide integration | Complete with limitations | Page, fallback, provider installer pending; live Guide load requires PR-1 |
 | M2 Capability registry | Complete | Manifest + runtime probes + read-only rules |
-| M3 Theme validation and library | Complete with limitations | Strict validator, import/export UI, fixtures; no duplicate/rename library |
+| M3 Theme validation and library | Partial | Strict validator, import/export; create/duplicate/delete library not implemented |
 | M4 Transactions and file I/O | Complete (core) | Helper + QML engine; apply/revert verified; crash recovery pending |
-| M5 Palette and style editor | Complete with limitations | Colour roles + radius; requires PR-2 for runtime effect |
-| M6 Preview host | Complete with limitations | Real faces loaded by absolute URL; base state only |
+| M5 Palette and style editor | Complete with limitations | Colour roles + radius; invisible on vanilla 2.6.0 until PR-2 |
+| M6 Preview host | Complete with limitations | Real faces via absolute URL; loads in Quickshell; visual capture not performed |
 | M7 Synthetic states | Blocked | Requires PR-3 |
 | M8 Compatibility and diagnostics | Complete | Capability report, read-only mode, `studio-doctor` with repair |
-| M9 Packaging | Complete with limitations | Per-user installer, uninstall, AUR PKGBUILD, lifecycle test |
+| M9 Packaging | Complete with limitations | Installer/uninstall tested; PKGBUILD written but not built with makepkg |
 | M10 Testing and documentation | Complete with limitations | 28 Qt tests, shell tests, two integration tests, packaging test, user docs |
 
 ## Decisions made during the campaign
@@ -50,7 +50,8 @@
 |---|---|
 | `0ba6bee` | feat: implement core validation, capabilities and transaction primitives |
 | `13393b1` | feat: add Studio page, preview host and verified apply/revert flow |
-| pending | feat: add crash recovery, doctor, installer and packaging |
+| `d528572` | feat: add crash recovery, doctor, installer and packaging |
+| pending | docs: record upstream contribution status |
 
 ## Blockers
 
@@ -59,3 +60,5 @@
 | Upstream fork/PR creation requires an authenticated GitHub API session (SSH key alone cannot create a fork) | PR-1/PR-2/PR-3 cannot be submitted yet; patches can be prepared locally |
 | No headless compositor in the campaign environment | Visual regression capture must be run on a real session |
 | Quickshell built against Qt 6.12.0 while the system has 6.12.1 | Runtime warnings during tests; not a Studio defect |
+| No authenticated GitHub API session | Fork `NeonMC23/serpantinum` cannot be created; PR-1 patch prepared but not submitted |
+| PR-2/PR-3 not implemented | Per-module colours are inert on vanilla shells; synthetic states unavailable |
