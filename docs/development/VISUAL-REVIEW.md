@@ -62,3 +62,21 @@ variant chips, the module description, and the real keyboard face in the preview
 
 Colour picker, invalid hex, hover/active preview, read-only banner, narrow layout, 1.25/1.5 scale,
 light palette, and the page inside the real Guide are still uncaptured.
+
+
+## Native Guide integration (verified)
+
+`docs/screenshots/guide-bar-appearance.png` was captured from the real patched Guide in an isolated
+XDG configuration (`SERPANTINUM_DEV` on `studio/pr-1-guide-provider`), not from a standalone page.
+
+Observed: Settings sidebar shows **Bar → Appearance**; selecting it loads the Studio page inside the
+Guide content area; the provider is detected; existing Bar subtabs remain; no duplicate rail.
+
+Two integration defects were found and fixed: the provider subtab loader requires `subTabIndex`, and
+Studio rendered its own navigation rail beside Guide's sidebar. The page now uses horizontal tabs and a
+single sidebar.
+
+## Full-bar preview
+
+`FullBarPreview.qml` renders the modules from `bar.modules` using their real faces, the candidate
+palette/module styles, and a compact bar surface. It is labelled as a preview, not the live bar.

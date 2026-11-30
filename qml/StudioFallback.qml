@@ -6,6 +6,7 @@ Item {
     id: fallback
     property var rootObj: null
     property int tabIndex: -1
+    property int subTabIndex: -1
     readonly property bool contentReady: loader.status === Loader.Ready
     readonly property var page: loader.item
     readonly property string contentError: String(loader.errorString || "")
@@ -19,6 +20,7 @@ Item {
             if (item) {
                 item.rootObj = fallback.rootObj;
                 item.tabIndex = fallback.tabIndex;
+                item.subTabIndex = fallback.subTabIndex;
             }
         }
     }

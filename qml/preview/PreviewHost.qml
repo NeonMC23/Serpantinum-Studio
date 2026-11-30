@@ -112,6 +112,7 @@ Item {
             property bool startupCascadeFinished: true
             property bool isStartupReady: true
             property bool isDataReady: true
+            property bool fastPollerLoaded: true
             property real barOpacity: 1
             property string barPosition: "top"
             function s(v) { return v; }

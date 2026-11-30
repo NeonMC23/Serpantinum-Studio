@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../preview"
 
 Item {
     id: overview
@@ -44,6 +45,12 @@ Item {
                         wrapMode: Text.WordWrap
                     }
                 }
+            }
+
+            FullBarPreview {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 76
+                backend: overview.backend
             }
 
             RowLayout {

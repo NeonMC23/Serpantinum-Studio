@@ -14,6 +14,13 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Release | None published |
 | Installed environment | Never modified by Studio |
 
+## Native integration and full-bar preview (verified)
+
+The real patched Guide was launched with an isolated XDG configuration. Bar → Appearance resolves and
+the Studio page loads inside the Guide host; screenshot at `docs/screenshots/guide-bar-appearance.png`.
+The page no longer renders a second navigation rail beside Guide. A full-bar preview uses the real
+module faces from `bar.modules`.
+
 ## Latest interface work (2026-11-30)
 
 The Studio page was rebuilt: navigation rail (Overview, Appearance, Themes, Advanced), a global editor

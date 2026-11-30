@@ -131,7 +131,7 @@ Item {
         var faceText = readView(faceBaseView);
         resolverPresent = faceText.indexOf("styleResolverVersion") !== -1 || faceText.indexOf("BarStyleResolver") !== -1 || faceText.indexOf("moduleStyle(") !== -1;
         previewPresent = faceText.indexOf("previewState") !== -1 || readView(previewWidgetView).indexOf("previewState") !== -1;
-        providerPresent = readView(providerView).indexOf("\"studio\"") !== -1;
+        providerPresent = readView(providerView).indexOf("studio_appearance") !== -1 || readView(providerView).indexOf("\"studio\"") !== -1;
         if (manifest) {
             capabilities = Capabilities.evaluate(manifest, {
                 shellVersion: shellVersion,
@@ -145,6 +145,33 @@ Item {
             var keys = Object.keys(capabilities.modules);
             if (keys.length > 0) selectedModule = keys.indexOf("sysmon") !== -1 ? "sysmon" : keys[0];
         }
+    }
+
+    function barModules() {
+        var bar = settings.bar;
+        if (!bar || !bar.modules) return ["sysmon", "kb", "wifi", "bt", "vol", "bat"];
+        var out = [];
+        ["left", "center", "right"].forEach(function (zone) {
+            var list = bar.modules[zone] || [];
+            for (var i = 0; i < list.length; i++) {
+                var entry = list[i];
+                if (Array.isArray(entry)) {
+                    for (var j = 0; j < entry.length; j++) if (out.indexOf(entry[j]) === -1) out.push(entry[j]);
+                } else if (out.indexOf(entry) === -1) out.push(entry);
+            }
+        });
+        return out;
+    }
+
+    function styleFor(moduleId) {
+        var base = (settings.bar && settings.bar.moduleStyles && settings.bar.moduleStyles[moduleId])
+            ? JSON.parse(JSON.stringify(settings.bar.moduleStyles[moduleId])) : {};
+        var d = draft[moduleId] || {};
+        Object.keys(d).forEach(function (role) {
+            if (d[role] === null) delete base[role];
+            else base[role] = d[role];
+        });
+        return base;
     }
 
     function modules() {
