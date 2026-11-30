@@ -138,6 +138,23 @@ Item {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 26
+                radius: 4
+                visible: backend.developmentCopy
+                color: backend.uiSurface
+                Label {
+                    anchors.centerIn: parent
+                    text: "Safe development copy · changes are written to " + backend.settingsPath + " · installed Serpantinum is not modified"
+                    color: backend.uiSubtext
+                    font.pixelSize: 8
+                    elide: Text.ElideMiddle
+                    width: parent.width - 16
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+
             Rectangle { Layout.fillWidth: true; height: 1; color: backend.uiSurfaceAlt }
 
             Rectangle {

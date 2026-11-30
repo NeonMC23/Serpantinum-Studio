@@ -25,6 +25,15 @@ page inside Serpantinum Guide.
 - POSIX shell, `coreutils`, `util-linux` (`flock`).
 - No daemon, no Rust, no Python at runtime.
 
+## Standalone development
+
+```sh
+./run-dev.sh
+```
+
+Opens Studio as an independent window against a safe copy of the installed settings. See
+`docs/user/standalone.md`. `--live` targets the real configuration explicitly.
+
 ## Installation (development)
 
 ```sh
@@ -43,6 +52,9 @@ in Settings; see `docs/user/installation.md`.
 |---|---|
 | `docs/status/PROJECT-STATUS.md` | Authoritative current state and release classification |
 | `docs/status/PHASE-1.1-RECONCILIATION.md` | Final integration and variant reconciliation |
+| `docs/status/INDEPENDENT-PRODUCT.md` | Standalone architecture and compatibility matrix |
+| `docs/status/UPSTREAM-INTEGRATION-DECISION.md` | Upstream declined the integration contracts |
+| `docs/user/standalone.md` | Launch, isolate, test and stop the standalone app |
 | `docs/product/MODULE-INVENTORY.md` | Canonical module, variant and capability inventory |
 | `docs/product/PRODUCT-REQUIREMENTS.md` | V1 feature specification and acceptance criteria |
 | `docs/product/USER-EXPERIENCE-SPECIFICATION.md` | Screens and flows |
