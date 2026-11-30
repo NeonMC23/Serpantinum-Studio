@@ -15,6 +15,7 @@ Item {
     readonly property string home: Quickshell.env("HOME") || ""
     readonly property string shellRoot: Quickshell.env("SERPANTINUM_DIR") || (home + "/.local/share/serpantinum/src")
     readonly property string configDir: (Quickshell.env("XDG_CONFIG_HOME") || (home + "/.config")) + "/serpantinum"
+    readonly property bool standalone: Quickshell.env("STUDIO_STANDALONE") === "1"
     readonly property bool developmentCopy: Quickshell.env("STUDIO_DEV_COPY") === "1"
     readonly property string installedSettingsPath: configDir + "/settings.json"
     readonly property string settingsPath: Quickshell.env("QS_SETTINGS") || (configDir + "/settings.json")

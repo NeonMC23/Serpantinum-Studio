@@ -155,6 +155,23 @@ Item {
                 }
             }
 
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 26
+                radius: 4
+                visible: backend.standalone && !backend.developmentCopy
+                color: backend.uiSurface
+                Label {
+                    anchors.centerIn: parent
+                    text: "LIVE target · changes affect " + backend.settingsPath + " · snapshots and rollback are active"
+                    color: backend.uiYellow
+                    font.pixelSize: 8
+                    elide: Text.ElideMiddle
+                    width: parent.width - 16
+                    horizontalAlignment: Text.AlignHCenter
+                }
+            }
+
             Rectangle { Layout.fillWidth: true; height: 1; color: backend.uiSurfaceAlt }
 
             Rectangle {
