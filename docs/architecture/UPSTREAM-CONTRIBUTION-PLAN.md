@@ -23,10 +23,10 @@ on PR-2. PR-4 is optional but removes the last unverifiable outcome.
 | Item | Value |
 |---|---|
 | State | Open, mergeable, unreviewed, no CI checks |
-| Scope | Read `guide-tabs.json`, validate, append to `tabsModel` |
+| Scope | Read `guide-tabs.json`, validate, append to `tabsModel`; optional `parent` to place the entry under Bar |
 | Files | `src/quickshell/guide/GuidePopup.qml`, `docs/configure/guide-providers.md` |
 | Risk | Low; inert when absent; local QML only |
-| Action | **Retain.** Improve the PR description if review asks; do not supersede |
+| Action | **Retain and amend.** Add `parent` validation/insertion (≈15 lines) so the product path is Settings → Bar → Appearance; update docs and PR body |
 
 ## 3. PR-2 — Palette resolver
 

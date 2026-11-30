@@ -5,39 +5,105 @@
     "testedMinor": "2.6"
   },
   "features": {
-    "barStyleResolver": { "minVersion": 1 },
-    "previewState": { "minVersion": 1 }
+    "barStyleResolver": {
+      "minVersion": 1
+    },
+    "previewState": {
+      "minVersion": 1
+    }
   },
   "global": {
-    "bar.height": { "type": "integer", "min": 24, "max": 96 },
-    "bar.style": { "type": "enum", "values": ["fill", "solid"] },
-    "bar.distinctPills": { "type": "boolean" },
-    "theme.borderRadius": { "type": "integer", "min": 0, "max": 32 },
-    "theme.elementOpacity": { "type": "integer", "min": 0, "max": 100 },
-    "theme.blurBackground": { "type": "boolean" },
-    "theme.blurStyle": { "type": "enum", "values": ["blur", "liquid"] },
-    "theme.colors": { "type": "palette", "optIn": true }
+    "bar.height": {
+      "type": "integer",
+      "min": 24,
+      "max": 96
+    },
+    "bar.style": {
+      "type": "enum",
+      "values": [
+        "fill",
+        "solid"
+      ]
+    },
+    "bar.distinctPills": {
+      "type": "boolean"
+    },
+    "theme.borderRadius": {
+      "type": "integer",
+      "min": 0,
+      "max": 32
+    },
+    "theme.elementOpacity": {
+      "type": "integer",
+      "min": 0,
+      "max": 100
+    },
+    "theme.blurBackground": {
+      "type": "boolean"
+    },
+    "theme.blurStyle": {
+      "type": "enum",
+      "values": [
+        "blur",
+        "liquid"
+      ]
+    },
+    "theme.colors": {
+      "type": "palette",
+      "optIn": true
+    }
   },
   "modules": {
     "left": {
       "name": "Menu",
       "face": "bar/faces/left/ActionsFace.qml",
-      "variants": ["button", "icon", "christmas"],
+      "variants": [
+        "button",
+        "icon",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground"],
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground"
+      ],
       "geometry": [],
       "previewStates": [],
-      "requires": { "barStyleResolver": 1 }
+      "requires": {
+        "barStyleResolver": 1
+      }
     },
     "workspaces": {
       "name": "Workspaces",
       "face": "bar/faces/workspaces/WorkspacesFace.qml",
-      "variants": ["pills", "numbers", "pacman", "morph", "trace", "christmas", "christmas-2"],
+      "variants": [
+        "pills",
+        "numbers",
+        "pacman",
+        "morph",
+        "trace",
+        "christmas",
+        "christmas-2"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
       "geometry": [],
-      "previewStates": ["sparse", "dense"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "previewStates": [
+        "sparse",
+        "dense"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "focus": {
       "name": "Focus",
@@ -52,42 +118,93 @@
     "media": {
       "name": "Media",
       "face": "bar/faces/media/MediaFace.qml",
-      "variants": ["classic", "ambient", "christmas"],
+      "variants": [
+        "classic",
+        "ambient",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground"],
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground"
+      ],
       "geometry": [],
-      "previewStates": ["playing", "paused", "idle"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "previewStates": [
+        "playing",
+        "paused",
+        "idle"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "vis": {
       "name": "Visualizer",
       "face": "bar/faces/vis/VisFace.qml",
       "variants": [],
       "status": "partial",
-      "roles": ["background", "accent"],
+      "roles": [
+        "background",
+        "accent"
+      ],
       "geometry": [],
-      "previewStates": ["silent", "music", "speech"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "previewStates": [
+        "silent",
+        "music",
+        "speech"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "tray": {
       "name": "Tray",
       "face": "bar/faces/tray/TrayFace.qml",
-      "variants": ["default", "christmas"],
+      "variants": [
+        "default",
+        "christmas",
+        "halloween"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground"],
+      "roles": [
+        "background",
+        "foreground"
+      ],
       "geometry": [],
       "previewStates": [],
-      "requires": { "barStyleResolver": 1 }
+      "requires": {
+        "barStyleResolver": 1
+      }
     },
     "timedate": {
       "name": "Date and Time",
       "face": "bar/faces/timedate/TimeDateFace.qml",
-      "variants": ["classic", "material", "badge", "pill", "christmas"],
+      "variants": [
+        "classic",
+        "material",
+        "badge",
+        "pill",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent"],
+      "roles": [
+        "background",
+        "foreground",
+        "accent"
+      ],
       "geometry": [],
-      "previewStates": ["morning", "evening"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "previewStates": [
+        "morning",
+        "evening"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "info": {
       "name": "Info",
@@ -102,72 +219,201 @@
     "weather": {
       "name": "Weather",
       "face": "bar/faces/weather/WeatherFace.qml",
-      "variants": ["default", "christmas"],
+      "variants": [
+        "default",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent"],
+      "roles": [
+        "background",
+        "foreground",
+        "accent"
+      ],
       "geometry": [],
       "previewStates": [],
-      "requires": { "barStyleResolver": 1 }
+      "requires": {
+        "barStyleResolver": 1
+      }
     },
     "sysmon": {
       "name": "System Monitor",
       "face": "bar/faces/sysmon/SysMonFace.qml",
-      "variants": ["wave", "circle", "christmas"],
+      "variants": [
+        "wave",
+        "circle",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "border"],
-      "geometry": ["radius"],
-      "previewStates": ["idle", "load", "hot", "disk-full"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "border"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "idle",
+        "load",
+        "hot",
+        "disk-full"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "kb": {
       "name": "Keyboard",
       "face": "bar/faces/kb/KbFace.qml",
-      "variants": ["button", "text", "christmas"],
+      "variants": [
+        "button",
+        "text",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
-      "geometry": ["radius"],
-      "previewStates": ["default", "caps", "num", "alt-layout"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "default",
+        "caps",
+        "num",
+        "alt-layout"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "wifi": {
       "name": "Wi-Fi",
       "face": "bar/faces/wifi/WifiFace.qml",
-      "variants": ["button", "text", "christmas"],
+      "variants": [
+        "button",
+        "text",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
-      "geometry": ["radius"],
-      "previewStates": ["connected", "weak", "disconnected", "off"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "connected",
+        "weak",
+        "disconnected",
+        "off"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "bt": {
       "name": "Bluetooth",
       "face": "bar/faces/bt/BtFace.qml",
-      "variants": ["button", "text", "christmas"],
+      "variants": [
+        "button",
+        "text",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
-      "geometry": ["radius"],
-      "previewStates": ["connected", "paired-idle", "off"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "connected",
+        "paired-idle",
+        "off"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "vol": {
       "name": "Volume",
       "face": "bar/faces/vol/VolFace.qml",
-      "variants": ["button", "text", "christmas"],
+      "variants": [
+        "button",
+        "text",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
-      "geometry": ["radius"],
-      "previewStates": ["muted", "low", "half", "max"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "muted",
+        "low",
+        "half",
+        "max"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     },
     "bat": {
       "name": "Battery",
       "face": "bar/faces/bat/BatFace.qml",
-      "variants": ["classic", "minimal", "text", "button", "christmas"],
+      "variants": [
+        "classic",
+        "minimal",
+        "text",
+        "button",
+        "christmas"
+      ],
       "status": "partial",
-      "roles": ["background", "foreground", "accent", "hoverBackground", "activeBackground"],
-      "geometry": ["radius"],
-      "previewStates": ["low", "charging", "full", "critical"],
-      "requires": { "barStyleResolver": 1, "previewState": 1 }
+      "roles": [
+        "background",
+        "foreground",
+        "accent",
+        "hoverBackground",
+        "activeBackground"
+      ],
+      "geometry": [
+        "radius"
+      ],
+      "previewStates": [
+        "low",
+        "charging",
+        "full",
+        "critical"
+      ],
+      "requires": {
+        "barStyleResolver": 1,
+        "previewState": 1
+      }
     }
   }
 }

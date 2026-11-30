@@ -27,9 +27,9 @@ Each feature is independently testable. "Upstream" lists what must exist in the 
 
 | ID | Requirement | Acceptance | Upstream |
 |---|---|---|---|
-| NAV-01 | Studio appears as one entry in Guide, labelled **Studio** | One click from Settings opens the page; sidebar unchanged otherwise | PR-1 |
-| NAV-02 | Internal hierarchy: Overview → Bar / Theme / Advanced | Every screen reachable in ≤ 2 clicks; back navigation works | none |
-| NAV-03 | Deep link `settings.sh studio` opens the page | Command opens the page when the provider is installed | PR-1 |
+| NAV-01 | Studio appears as **Bar → Appearance** in Settings | Settings → Bar → Appearance opens the page in two clicks; other Bar subtabs unchanged | PR-1 + `parent` |
+| NAV-02 | Internal hierarchy: Overview → Bar / Themes / Advanced | Every screen reachable in ≤ 2 clicks inside the page; back stack works | none |
+| NAV-03 | Deep link `settings.sh studio_appearance` opens the page | Command opens Bar → Appearance when the provider is installed | PR-1 + `parent` |
 
 ### GLOBAL — bar-wide appearance
 
@@ -96,9 +96,41 @@ Each feature is independently testable. "Upstream" lists what must exist in the 
 | A11Y-02 | Contrast | Text and controls meet WCAG AA on default palettes | none |
 | A11Y-03 | Scalability | Usable at 1.0–1.5 UI scale; no clipped labels | none |
 
+## 3.1 Global appearance editor — exact behaviour
+
+| Control | Behaviour |
+|---|---|
+| Height | Integer 24–96, slider + numeric field, live mini-bar preview, reset to template value |
+| Style | Segmented `fill` / `solid`; changes apply to the whole bar |
+| Distinct pills | Toggle; preview updates immediately |
+| Radius | 0–32, affects panels/pills; reset to template |
+| Opacity | 0–100; values below 100 enable blur controls |
+| Blur | Toggle + `blur`/`liquid`; disabled with explanation when opacity is 100 |
+| Reset all | Confirmation lists managed paths; snapshot created first |
+
+Global controls never write `bar.moduleStyles`. They write only `bar.height`, `bar.style`,
+`bar.distinctPills`, `theme.borderRadius`, `theme.elementOpacity`, `theme.blurBackground`,
+`theme.blurStyle`.
+
+## 3.2 Per-module editor — exact behaviour
+
+| Aspect | Requirement |
+|---|---|
+| Selection | Every registry module listed; `focus`/`info` show an explanation card instead of controls |
+| Variants | Variant chip group; selecting a variant updates preview; support may differ per variant |
+| Roles | Background, text, accent, border, hover background/text, active background/text, radius — only where supported |
+| Colour input | Clicking the swatch opens a picker (HSV area, hue, recent, palette slots). Hex field accepts `#RGB`? No: `#RRGGBB` only; invalid input shows an inline error and does not update preview |
+| Inheritance | Empty value = inherited. A "Reset" action removes the key so the runtime falls back to palette/theme |
+| Hover/active | Separate state tabs in the role group; preview reflects the selected state when presentation is available |
+| Unsupported | Absent, not disabled; an inline note states which upstream contract is missing |
+| Preview sync | Every edit updates the preview within one frame; no write occurs |
+| Apply | Confirmation lists module and paths; snapshot; CAS write; verified read-back |
+| Discard | Restores preview to applied values; no write |
+| Multi-module | Editing module B preserves unsaved changes for module A until applied or discarded separately |
+
 ## 4. Module coverage matrix (target)
 
-All 15 modules must be selectable. Roles are only shown where the face can honour them after PR-2.
+All 15 modules must be selectable (43 variant blocks on current HEAD; 42 on v2.6.0). Roles are only shown where the face can honour them after PR-2.
 
 | Module | Variants | Target roles |
 |---|---:|---|

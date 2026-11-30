@@ -71,7 +71,7 @@ capability, not evidence of support.
 | MOD-2 semantic preservation | **Achievable** | Styling is presentation-only; states live in faces; regression tests required |
 | MOD-3 capability accuracy | **Achievable only if** unsupported colour controls are absent | Today, almost all requested colour controls would be absent |
 | MOD-4 precedence | **Blocked** | Module/group/theme precedence cannot ship while only theme exists at runtime |
-| MOD-5 variant compatibility | **Achievable** | 38 faces / 53 variant combinations must be checked |
+| MOD-5 variant compatibility | **Achievable** | 38 faces / 42 variant blocks (v2.6.0) must be checked; see `docs/product/MODULE-INVENTORY.md` |
 
 ## 5. What per-module colour would actually cost
 

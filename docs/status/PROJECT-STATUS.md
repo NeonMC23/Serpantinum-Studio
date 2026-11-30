@@ -10,7 +10,7 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Default branch | `main` |
 | Consolidated head | see `git log -1` on `main` |
 | Upstream reference | `ilyamiro/serpantinum` @ `v2.6.0` (`2f62c88c`); current upstream `141d791` still lacks the extension points |
-| Open upstream PR | [#642](https://github.com/ilyamiro/serpantinum/pull/642) — Guide provider, open, mergeable, unreviewed |
+| Open upstream PR | [#642](https://github.com/ilyamiro/serpantinum/pull/642) — Guide provider, open, mergeable; needs `parent` amendment for Bar → Appearance |
 | Release | None published |
 | Installed environment | Never modified by Studio |
 
@@ -57,6 +57,12 @@ desktop review, no AUR build. Stable V1 additionally requires merged integration
 | PR-3 implementation | Studio project | Implement preview state contract after PR-2 |
 | Desktop visual review | User | Deferred |
 | AUR build validation | Studio project | Build in a clean Arch environment |
+
+## Final product direction (Phase 1.1)
+
+Integration target is **Settings → Bar → Appearance**, implemented by extending the provider with an
+optional `parent` field. See `docs/status/PHASE-1.1-RECONCILIATION.md` and
+`docs/product/MODULE-INVENTORY.md` (15 modules, 42 variant blocks at v2.6.0, 43 at current HEAD).
 
 ## Where to look
 

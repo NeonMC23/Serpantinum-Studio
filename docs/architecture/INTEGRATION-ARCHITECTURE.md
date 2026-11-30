@@ -2,10 +2,14 @@
 
 ## 1. Decision
 
-**Primary:** Studio is a first-class Guide page loaded through the validated provider contract
-(PR #642), rendered by Guide itself. To the user it is a native Settings entry.
-**Fallback:** if upstream rejects the provider, use a single static `tabsModel` entry with the same
-page component; Studio code is unchanged.
+**Primary:** Studio is the **Appearance** subtab of Guide's existing **Bar** group
+(Settings → Bar → Appearance), loaded through the validated provider contract with an optional
+`parent: "bar"` field (PR #642 amendment).
+**Fallbacks, in order:** (1) top-level provider entry named Studio; (2) one static `tabsModel` subtab
+entry with the same page component.
+
+The provider schema gains one bounded field: `parent`, resolved only against existing built-in tab
+keys. Unknown parents are skipped, never created. The page component is unchanged by placement.
 
 The page is not a standalone window and does not patch the shell at runtime.
 
@@ -31,6 +35,7 @@ flowchart LR
     Q -->|paletteOverride / previewState| B
 ```
 
+- **Navigation boundary:** Guide owns the Bar group; Studio contributes one subtab.
 - **Loader boundary:** Guide owns the page slot, lifecycle and scaling.
 - **Config boundary:** Studio reads `settings.json` directly because it cannot import shell singletons
   from outside the tree; writes go through the helper.

@@ -13,7 +13,7 @@ product decision · **Process** = development/release practice.
 | MOD-2 Semantic preservation | **Supported** | Presentation is separate from state logic | State regression matrix per module |
 | MOD-3 Capability accuracy | **Studio-owned** | Capability must be gated per property | Manifest-driven UI; hide unsupported |
 | MOD-4 Styling precedence | **Needs upstream** | `groupColors` dead in live bar; no `moduleColors` | Fold into PR-2; document `module > group > theme` |
-| MOD-5 Variant compatibility | **Studio-owned** | 38 faces, 53 variant combos | Visual regression matrix |
+| MOD-5 Variant compatibility | **Studio-owned** | 38 faces, 42 variant blocks (v2.6.0; 43 at current HEAD) | Visual regression matrix |
 | PRV-1 Preview isolation | **Supported** (structural) | Preview stub never writes config; input disabled | Add diff-based test on `settings.json` |
 | PRV-2 Rendering fidelity | **Supported** | Reuse `BarModulePreview` + `BarPreviewWidget` | Reuse, do not reimplement |
 | PRV-3 State simulation | **Needs upstream** | `isPreview` boolean; states hardcoded per face | PR-3 contract |

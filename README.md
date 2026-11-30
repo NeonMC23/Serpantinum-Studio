@@ -42,6 +42,8 @@ in Settings; see `docs/user/installation.md`.
 | Document | Content |
 |---|---|
 | `docs/status/PROJECT-STATUS.md` | Authoritative current state and release classification |
+| `docs/status/PHASE-1.1-RECONCILIATION.md` | Final integration and variant reconciliation |
+| `docs/product/MODULE-INVENTORY.md` | Canonical module, variant and capability inventory |
 | `docs/product/PRODUCT-REQUIREMENTS.md` | V1 feature specification and acceptance criteria |
 | `docs/product/USER-EXPERIENCE-SPECIFICATION.md` | Screens and flows |
 | `docs/product/VISUAL-DESIGN-SPECIFICATION.md` | Design tokens and components |

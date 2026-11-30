@@ -9,25 +9,31 @@ Three states are always visible and never conflated: **Preview**, **Applied**, *
 ## 2. Information architecture
 
 ```
-Settings sidebar
-└── Studio
-    ├── Overview            (landing, status, shortcuts)
-    ├── Bar
-    │   ├── Global          (height, style, pills, radius, opacity, blur)
-    │   ├── Modules         (list → module detail)
-    │   └── Groups          (group surfaces)
-    ├── Themes
-    │   ├── Library         (cards)
-    │   └── Import / export
-    └── Advanced            (compatibility, diagnostics, raw values)
+Settings (Guide)
+└── Bar
+    ├── General
+    ├── Modules
+    └── Appearance          ← Serpantinum Studio
+        ├── Overview        (status, shortcuts)
+        ├── Appearance
+        │   ├── Global      (height, style, pills, radius, opacity, blur)
+        │   ├── Modules     (list → module detail)
+        │   └── Groups      (group surfaces)
+        ├── Themes
+        │   ├── Library     (cards)
+        │   └── Import / export
+        └── Advanced        (compatibility, diagnostics)
 ```
+
+Entry path: **Settings → Bar → Appearance**. The Guide sidebar shows one new subtab; Studio's internal
+navigation lives inside the page.
 
 Two clicks maximum from the entry to any editor. The page keeps its own back stack; Guide's sidebar
 stays authoritative for leaving Studio.
 
 ## 3. Core flow: change one module
 
-1. **Studio → Bar → Modules.**
+1. **Settings → Bar → Appearance → Modules.**
 2. Select a module from a grouped list (System, Connectivity, Media and time, Layout).
 3. Detail pane shows: module name, variant selector, supported roles, preview.
 4. Edit a role. The preview updates immediately; the header badge becomes **Preview changes**.

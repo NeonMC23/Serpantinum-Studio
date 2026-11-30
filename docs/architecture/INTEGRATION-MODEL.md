@@ -1,5 +1,8 @@
 # Integration Model
 
+> **Phase 1.1 amendment:** placement is now **Settings → Bar → Appearance**, using an optional
+> `parent: "bar"` field in the provider. See `docs/status/PHASE-1.1-RECONCILIATION.md`.
+
 ## 1. Current constraint (G1)
 
 Guide pages are a static array in `GuidePopup.qml`, loaded by `Loader.setSource(Qt.resolvedUrl(file))`.

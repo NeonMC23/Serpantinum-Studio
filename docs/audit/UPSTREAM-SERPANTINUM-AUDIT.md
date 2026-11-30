@@ -19,7 +19,8 @@ Date: 2026-11-30 · Current upstream HEAD: `141d791` (`style(wallpaper): …`) �
 | Packaging | `install/`, `nix/`, `packaging/aur` | Copy deploy of `src/`; no plugin system |
 
 Correction to the historical inventory: the earlier "53 variants" figure was wrong. The registry
-contains **42 variant blocks** across 15 modules (the previous count double-counted defaults).
+contains **42 variant blocks** at v2.6.0 and **43** at current HEAD (tray gained `halloween`). The
+historical "53" figure was wrong; the canonical inventory is `docs/product/MODULE-INVENTORY.md`.
 
 ## 2. What upstream still does not have
 
@@ -32,15 +33,16 @@ contains **42 variant blocks** across 15 modules (the previous count double-coun
 
 | Option | UX | Upstream consistency | Acceptance likelihood | Upgrade safety | Verdict |
 |---|---|---|---|---|---|
-| A. Static top-level tab in `tabsModel` | Native, searchable | High | Medium (vendor-specific) | Lost on update until merged | Fallback |
-| B. Validated provider file (PR #642) | Indistinguishable from native; page hosted by Guide | Medium-high, generic | Higher | Survives updates once merged | **Primary** |
-| C. Subtab under existing Bar group | Most contextual placement | Highest | Low without provider nesting; requires static change | Same as A | Later refinement |
+| A. Static top-level tab in `tabsModel` | Native, searchable | High | Medium (vendor-specific) | Lost on update until merged | Rejected as final placement |
+| B. Provider entry with `parent: "bar"` | Settings → Bar → Appearance | Medium-high, generic | Higher with one extra field | Survives updates once merged | **Primary** |
+| B2. Top-level provider entry | Settings → Studio | Medium | Higher | Survives updates | Fallback |
+| C. Static subtab in `tabsModel` | Settings → Bar → Appearance | Highest | Low (vendor-specific) | Same as A | Second fallback |
 | D. Standalone window | Not native | Low | N/A | High | Rejected |
 
-**Recommendation:** keep the provider contract as the integration mechanism (PR #642), with a
-top-level entry named **Studio**. Add a `parent` field to the provider schema later if upstream wants
-it nested under Bar. If upstream rejects the provider, fall back to a one-line static entry with the
-same page component; the Studio code does not change.
+**Recommendation:** extend the provider contract (PR #642) with an optional `parent` field so the
+entry is **Settings → Bar → Appearance**. Unknown parents are skipped. If upstream rejects `parent`,
+fall back to a top-level Studio entry, then to a static subtab. The page component is unchanged by
+placement. Rationale and alternatives: `docs/status/PHASE-1.1-RECONCILIATION.md`.
 
 ## 4. Required upstream changes for the product
 

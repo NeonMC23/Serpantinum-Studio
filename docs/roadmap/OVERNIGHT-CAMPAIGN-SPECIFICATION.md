@@ -13,12 +13,14 @@ external contract is genuinely missing.
 
 ## O1 — Product shell and navigation
 
-**Outcome.** A user opens Studio and immediately understands where to go.
+**Outcome.** Settings → Bar → **Appearance** opens a page a user immediately understands. The top-level
+Studio entry is not acceptable as the final placement.
 
 **Requirements.**
 
 - Split the backend into services; no file grows beyond ~350 lines.
-- Overview, Bar, Themes, Advanced with the hierarchy from the UX specification.
+- Overview, Appearance (Global/Modules/Groups), Themes, Advanced, with the layouts in the visual
+  specification.
 - Master-detail module editor; theme cards; import drop zone; confirmation dialogs.
 - Keyboard navigation and focus rings.
 - Empty, loading and error states for every screen.
@@ -28,7 +30,8 @@ external contract is genuinely missing.
 - Every screen reachable in ≤ 2 clicks; back stack works.
 - No button without an action; no disabled control without a reason.
 - Component tests cover navigation, dialogs and state transitions.
-- Screenshots at 1.0 and 1.25 scale reviewed; no clipped text.
+- Screenshots at 1.0, 1.25 and 1.5 scale captured and reviewed; no clipped text.
+- The page is reachable in exactly two clicks from Settings.
 
 **Commits.** `refactor: split studio backend into services` · `feat: rebuild studio navigation and
 overview` · `test: cover navigation and dialog states`.
@@ -79,7 +82,18 @@ isolation test proves zero writes and zero service setters; live-only modules la
 files rejected with path-level errors; round-trip identical; legacy import labelled; confirmation on
 delete.
 
-## O6 — Reliability, packaging and evidence
+## O6 — Visual inspection and correction
+
+**Outcome.** The interface looks deliberate, not assembled.
+
+**Requirements.** Capture every scenario in the visual specification; compare against the layouts;
+correct spacing, hierarchy, contrast and focus defects; record the before/after evidence.
+
+**Acceptance.** The visual checklist in `docs/product/VISUAL-DESIGN-SPECIFICATION.md` §12 is signed;
+no critical accessibility defect remains; the owner's postponed desktop review is the only outstanding
+visual gate.
+
+## O7 — Reliability, packaging and evidence
 
 **Outcome.** The release claim matches reality.
 

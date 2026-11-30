@@ -113,3 +113,14 @@ solving ownership.
 - `studio-doctor` verifies: provider present, version valid, file exists, tab key resolvable, shell
   version within range.
 - Upstream PR text must include the validation table and the "inert when absent" guarantee.
+
+## Amendment 2026-11-30 — placement under Bar
+
+The accepted provider contract is retained. The product owner requires the path
+**Settings → Bar → Appearance**, so the provider schema gains one optional `parent` field resolved
+against existing built-in tab keys. Unknown parents are skipped; no tab is created implicitly; duplicate
+keys are still checked globally.
+
+This changes placement only. The page component, validation limits, fallback behaviour and security
+properties are unchanged. If upstream rejects `parent`, fall back to a top-level provider entry, then
+to a static subtab entry.
