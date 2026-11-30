@@ -18,6 +18,7 @@ Item {
     readonly property string providerPath: configDir + "/guide-tabs.json"
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (home + "/.local/state")) + "/serpantinum-studio"
     readonly property string snapshotsDir: stateDir + "/snapshots"
+    readonly property string journalPath: stateDir + "/journal.json"
     readonly property string helperPath: decodeURIComponent(String(Qt.resolvedUrl("../bin/studio-fileio")).replace(/^file:\/\//, ""))
     readonly property string manifestPath: decodeURIComponent(String(Qt.resolvedUrl("../share/capabilities.json")).replace(/^file:\/\//, ""))
     readonly property string studioVersion: "0.1.0-dev"
@@ -48,6 +49,8 @@ Item {
     property string lastError: ""
     property var lastPlanSummary: ({ total: 0, changed: 0, unchanged: 0 })
     property var snapshots: []
+    property bool interrupted: false
+    property var journal: null
 
     property var _pendingPlan: null
     property string _pendingReason: ""
@@ -269,6 +272,28 @@ Item {
             lastError = "Snapshot could not be written; nothing was applied.";
             return;
         }
+        var record = {
+            schemaVersion: 1,
+            createdAt: new Date().toISOString(),
+            stage: "prepared",
+            target: settingsPath,
+            snapshotPath: _pendingSnapshotPath,
+            expectedHash: _pendingExpected,
+            reason: _pendingReason
+        };
+        transactionState = "journaling";
+        journalProc.pendingText = JSON.stringify(record, null, 2) + "\n";
+        journalProc.command = [helperPath, "write-private-sized", journalPath];
+        journalProc.running = true;
+    }
+
+    function _journalDone(code) {
+        if (code !== 0) {
+            transactionState = "idle";
+            lastOutcome = "failed";
+            lastError = "Transaction journal could not be written; nothing was applied.";
+            return;
+        }
         var next = Transaction.applyPlan(settings, _pendingPlan);
         var text = JSON.stringify(next, null, 2) + "\n";
         transactionState = "writing";
@@ -282,6 +307,7 @@ Item {
             transactionState = "idle";
             lastOutcome = "conflict";
             lastError = "settings.json changed elsewhere. Nothing was written.";
+            clearJournal();
             return;
         }
         if (code !== 0) {
@@ -306,12 +332,47 @@ Item {
         transactionState = "idle";
         lastOutcome = result.ok ? "verified" : "written";
         if (!result.ok) lastError = "Written, but the read-back did not match the plan.";
+        else clearJournal();
         refreshSnapshots();
     }
 
     function refreshSnapshots() {
         listProc.command = [helperPath, "list-snapshots", snapshotsDir];
         listProc.running = true;
+    }
+
+    function clearJournal() {
+        journal = null;
+        interrupted = false;
+        removeProc.command = [helperPath, "remove", journalPath];
+        removeProc.running = true;
+    }
+
+    function recoverInterrupted() {
+        if (!journal || !journal.snapshotPath) {
+            lastOutcome = "failed";
+            lastError = "No interrupted transaction snapshot is available.";
+            return;
+        }
+        catProc.pendingPurpose = "recover-snapshot";
+        catProc.command = ["cat", journal.snapshotPath];
+        catProc.running = true;
+    }
+
+    function _recoverWithSnapshot(text) {
+        try {
+            var snapshot = JSON.parse(text);
+            var plan = Transaction.restorePlan(snapshot, settings);
+            if (plan.conflicts.length > 0) {
+                lastOutcome = "conflict";
+                lastError = "Recovery blocked: " + plan.conflicts.length + " path(s) changed since the snapshot.";
+                return;
+            }
+            applyDesired(plan.desired, "recover-interrupted");
+        } catch (e) {
+            lastOutcome = "failed";
+            lastError = "Snapshot is unreadable: " + e.message;
+        }
     }
 
     function revertLast() {
@@ -468,6 +529,35 @@ Item {
         importStatus = "Exported to " + path;
     }
 
+    FileView {
+        id: journalView
+        path: backend.journalPath
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            var text = backend.readView(journalView);
+            if (text.trim() === "") return;
+            try {
+                backend.journal = JSON.parse(text);
+                backend.interrupted = true;
+            } catch (e) {
+                backend.lastError = "Transaction journal is unreadable: " + e.message;
+            }
+        }
+    }
+
+    Process {
+        id: journalProc
+        stdinEnabled: true
+        property string pendingText: ""
+        onStarted: if (pendingText !== "") write(Format.utf8Length(pendingText) + "\n" + pendingText)
+        onExited: function (code, status) { backend._journalDone(code); }
+    }
+
+    Process {
+        id: removeProc
+    }
+
     Component.onCompleted: {
         reload();
         refreshSnapshots();
@@ -575,6 +665,7 @@ Item {
                 return;
             }
             if (pendingPurpose === "revert-snapshot") backend._revertWithSnapshot(catOut.text);
+            else if (pendingPurpose === "recover-snapshot") backend._recoverWithSnapshot(catOut.text);
             else if (pendingPurpose === "import-theme") backend._importText(catOut.text);
             pendingPurpose = "";
         }

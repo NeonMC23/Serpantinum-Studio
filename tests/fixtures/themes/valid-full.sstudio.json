@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "serpantinum-studio-theme",
+  "metadata": { "name": "Full fixture", "description": "Covers every section" },
+  "compatibility": { "minShellVersion": "2.6.0", "testedShellVersions": ["2.6.0"], "requiresFeatures": ["barStyleResolver"] },
+  "bar": {
+    "scope": "global",
+    "global": { "height": 42, "style": "solid", "distinctPills": true },
+    "modules": {
+      "kb": { "background": "#112233", "foreground": "#FFFFFF", "radius": 8 },
+      "wifi": { "accent": "#22AA88", "hoverBackground": "#203040" }
+    },
+    "groups": { "g_kb": "#112233" }
+  },
+  "theme": { "radius": 10, "elementOpacity": 95, "blurBackground": true, "blurStyle": "blur" },
+  "palette": { "apply": false, "colors": { "base": "#101713", "text": "#D5DED3" } }
+}

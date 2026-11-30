@@ -103,6 +103,28 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
+                implicitHeight: 34
+                radius: 6
+                visible: backend.interrupted
+                color: backend.uiSurface
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 10
+                    Label {
+                        Layout.fillWidth: true
+                        text: "An interrupted transaction was found. Restore its snapshot or dismiss it after checking Advanced."
+                        color: backend.uiYellow
+                        font.pixelSize: 10
+                        elide: Text.ElideRight
+                    }
+                    Button { text: "Restore"; onClicked: backend.recoverInterrupted() }
+                    Button { text: "Dismiss"; onClicked: backend.clearJournal() }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
                 Layout.fillHeight: true
                 radius: 10
                 color: backend.uiMantle

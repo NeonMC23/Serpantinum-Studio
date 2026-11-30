@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "kind": "serpantinum-studio-theme", "metadata": { "name": "x" }, "bar": { "modules": { "kb": { "background": "#112233", "script": "bad" } } } }

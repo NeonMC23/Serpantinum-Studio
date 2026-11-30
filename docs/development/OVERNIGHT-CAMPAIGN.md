@@ -15,14 +15,14 @@
 | M0 Bootstrap and CI | Complete | README, CI workflow, AGPL license, development layout |
 | M1 QML package and Guide integration | Complete with limitations | Page, fallback, provider installer pending; live Guide load requires PR-1 |
 | M2 Capability registry | Complete | Manifest + runtime probes + read-only rules |
-| M3 Theme validation and library | In progress | Validator done; library UI/import/export partial |
+| M3 Theme validation and library | Complete with limitations | Strict validator, import/export UI, fixtures; no duplicate/rename library |
 | M4 Transactions and file I/O | Complete (core) | Helper + QML engine; apply/revert verified; crash recovery pending |
 | M5 Palette and style editor | Complete with limitations | Colour roles + radius; requires PR-2 for runtime effect |
 | M6 Preview host | Complete with limitations | Real faces loaded by absolute URL; base state only |
 | M7 Synthetic states | Blocked | Requires PR-3 |
-| M8 Compatibility and diagnostics | In progress | Capability report in page; `studio-doctor` pending |
-| M9 Packaging | Not started | AUR/tarball/install scripts pending |
-| M10 Testing and documentation | In progress | 20 core tests, shell tests, apply/revert integration |
+| M8 Compatibility and diagnostics | Complete | Capability report, read-only mode, `studio-doctor` with repair |
+| M9 Packaging | Complete with limitations | Per-user installer, uninstall, AUR PKGBUILD, lifecycle test |
+| M10 Testing and documentation | Complete with limitations | 28 Qt tests, shell tests, two integration tests, packaging test, user docs |
 
 ## Decisions made during the campaign
 
@@ -32,6 +32,7 @@
 | 2026-11-30 | Preview loads faces by absolute URL and injects a stub widget | Faces resolve their own relative imports; no shell code is copied into Studio |
 | 2026-11-30 | Length-prefixed stdin protocol for writes | Quickshell `Process` cannot close stdin; `cat` would block forever |
 | 2026-11-30 | Transaction outcome is `written`/`verified`; `applied`/`reloaded` are not claimed | Studio can verify the file, not the shell's internal reload without an upstream status contract |
+| 2026-11-30 | Journal written before every CAS write; cleared only after verification | Crash recovery is provable; the journal is also the recovery UI trigger |
 
 ## Test evidence
 
@@ -40,13 +41,16 @@
 | Core JS/QML | `qmltestrunner -input tests/qml -platform offscreen` | 20 passed, 0 failed |
 | File helper | `bash tests/shell/run.sh` | passed |
 | Apply/revert | `bash tests/integration/run.sh` | passed, 2 snapshots, config restored |
+| Crash recovery | `bash tests/integration/crash-recovery.sh` | passed, journal honoured and cleared |
+| Packaging lifecycle | `bash tests/packaging/run.sh` | passed, source tree hash unchanged |
 
 ## Commits
 
 | Hash | Subject |
 |---|---|
 | `0ba6bee` | feat: implement core validation, capabilities and transaction primitives |
-| pending | feat: add Studio page, preview host and verified apply/revert flow |
+| `13393b1` | feat: add Studio page, preview host and verified apply/revert flow |
+| pending | feat: add crash recovery, doctor, installer and packaging |
 
 ## Blockers
 

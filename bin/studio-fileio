@@ -26,6 +26,7 @@ Usage:
   studio-fileio snapshot <source> <destination>
   studio-fileio list-snapshots <directory>
   studio-fileio prune <directory> <keep>
+  studio-fileio remove <file>
   studio-fileio version
 
 The helper never evaluates configuration content and never accepts a shell fragment.
@@ -183,6 +184,10 @@ case "$cmd" in
         mv -f "$tmp" "$destination" || exit 4
         trap - EXIT INT TERM HUP
         sync
+        ;;
+    remove)
+        [ $# -eq 2 ] || usage
+        rm -f -- "$2"
         ;;
     prune)
         [ $# -eq 3 ] || usage

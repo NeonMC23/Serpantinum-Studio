@@ -1,0 +1,108 @@
+#!/bin/sh
+# studio-doctor - read-only diagnostics for Serpantinum Studio.
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+SHELL_ROOT="${SERPANTINUM_DIR:-$HOME/.local/share/serpantinum/src}"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/serpantinum"
+PROVIDER="$CONFIG_DIR/guide-tabs.json"
+SETTINGS="$CONFIG_DIR/settings.json"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum-studio"
+JSON=0
+REPAIR=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --json) JSON=1 ;;
+        --repair) REPAIR=1 ;;
+        -h|--help)
+            cat <<'EOF'
+Usage: studio-doctor [--json] [--repair]
+
+  --json    Machine-readable output.
+  --repair  Rewrite the Guide provider entry (requires jq and explicit consent).
+EOF
+            exit 0
+            ;;
+        *) echo "studio-doctor: unknown argument: $arg" >&2; exit 2 ;;
+    esac
+done
+
+version="unknown"
+[ -f "$SHELL_ROOT/version.txt" ] && version="$(tr -d '[:space:]' < "$SHELL_ROOT/version.txt")"
+
+provider="missing"
+if [ -f "$PROVIDER" ]; then
+    if grep -q '"studio"' "$PROVIDER"; then provider="ok"; else provider="entry-missing"; fi
+fi
+
+resolver="absent"
+[ -f "$SHELL_ROOT/quickshell/bar/BarFaceBase.qml" ] && \
+    grep -qE 'BarStyleResolver|moduleStyle\(' "$SHELL_ROOT/quickshell/bar/BarFaceBase.qml" && resolver="present"
+
+preview="absent"
+if [ -f "$SHELL_ROOT/quickshell/bar/BarFaceBase.qml" ] && \
+   grep -q 'previewState' "$SHELL_ROOT/quickshell/bar/BarFaceBase.qml"; then preview="present"; fi
+
+helper="missing"
+[ -x "$ROOT/bin/studio-fileio" ] && helper="ok"
+
+config="missing"
+if [ -f "$SETTINGS" ]; then
+    if command -v jq >/dev/null 2>&1; then
+        if jq -e . "$SETTINGS" >/dev/null 2>&1; then config="ok"; else config="invalid-json"; fi
+    else
+        config="unchecked"
+    fi
+fi
+
+journal="none"
+[ -f "$STATE_DIR/journal.json" ] && journal="pending"
+
+snapshots=0
+[ -d "$STATE_DIR/snapshots" ] && snapshots="$(find "$STATE_DIR/snapshots" -type f -name '*.json' 2>/dev/null | wc -l | tr -d ' ')"
+
+action="none"
+if [ "$provider" != "ok" ]; then action="repair-provider"
+elif [ "$resolver" != "present" ]; then action="install-upstream-integration"
+fi
+
+if [ "$REPAIR" -eq 1 ]; then
+    if ! command -v jq >/dev/null 2>&1; then
+        echo "studio-doctor: --repair requires jq" >&2
+        exit 4
+    fi
+    mkdir -p "$CONFIG_DIR"
+    [ -f "$PROVIDER" ] || printf '{"version":1,"tabs":[]}\n' > "$PROVIDER"
+    file_url="file://$ROOT/qml/StudioFallback.qml"
+    tmp="$PROVIDER.tmp.$$"
+    jq --arg file "$file_url" '
+        .version = 1
+        | .tabs = (((.tabs // []) | map(select(.key != "studio"))) + [{
+            id: "Studio", key: "studio", name: "Studio", icon: "󰏘", file: $file
+        }])
+    ' "$PROVIDER" > "$tmp" && mv -f "$tmp" "$PROVIDER"
+    provider="ok"
+    action="none"
+fi
+
+if [ "$JSON" -eq 1 ]; then
+    cat <<EOF
+{"studio_root":"$ROOT","shell_version":"$version","provider":"$provider","resolver":"$resolver","preview":"$preview","helper":"$helper","config":"$config","journal":"$journal","snapshots":$snapshots,"action":"$action"}
+EOF
+else
+    echo "Serpantinum Studio doctor"
+    echo "  studio:        $ROOT"
+    echo "  shell version: $version"
+    echo "  shell root:    $SHELL_ROOT"
+    echo "  provider:      $provider"
+    echo "  resolver:      $resolver"
+    echo "  preview:       $preview"
+    echo "  helper:        $helper"
+    echo "  config:        $config"
+    echo "  journal:       $journal"
+    echo "  snapshots:     $snapshots"
+    echo "  next action:   $action"
+fi
+
+exit 0

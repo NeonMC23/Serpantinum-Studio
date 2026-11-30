@@ -35,6 +35,7 @@ jobs:
       - name: Core tests (Qt Quick Test)
         env:
           QT_QPA_PLATFORM: offscreen
+          QML_XHR_ALLOW_FILE_READ: "1"
         run: |
           qmltestrunner -input tests/qml -platform offscreen
 

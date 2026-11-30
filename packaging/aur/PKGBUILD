@@ -1,0 +1,40 @@
+# Maintainer: NeonMC23
+pkgname=serpantinum-studio
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Appearance customization extension for the Serpantinum bar"
+arch=('any')
+url="https://github.com/NeonMC23/Serpantinum-Studio"
+license=('AGPL-3.0-only')
+depends=('serpantinum' 'jq' 'util-linux')
+options=('!strip')
+
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+    install -d "$pkgdir/usr/share/serpantinum-studio"
+    cp -R "$srcdir/serpantinum-studio-$pkgver/qml" "$pkgdir/usr/share/serpantinum-studio/"
+    cp -R "$srcdir/serpantinum-studio-$pkgver/bin" "$pkgdir/usr/share/serpantinum-studio/"
+    cp -R "$srcdir/serpantinum-studio-$pkgver/share" "$pkgdir/usr/share/serpantinum-studio/"
+    install -Dm755 "$srcdir/serpantinum-studio-$pkgver/install.sh" \
+        "$pkgdir/usr/share/serpantinum-studio/install.sh"
+    install -Dm755 "$srcdir/serpantinum-studio-$pkgver/uninstall.sh" \
+        "$pkgdir/usr/share/serpantinum-studio/uninstall.sh"
+    install -Dm644 "$srcdir/serpantinum-studio-$pkgver/LICENSE" \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    install -d "$pkgdir/usr/bin"
+    cat > "$pkgdir/usr/bin/serpantinum-studio-install" <<'EOF'
+#!/bin/sh
+set -eu
+STUDIO_SOURCE_DIR=/usr/share/serpantinum-studio /usr/share/serpantinum-studio/install.sh --user
+EOF
+    chmod 755 "$pkgdir/usr/bin/serpantinum-studio-install"
+
+    cat > "$pkgdir/usr/bin/serpantinum-studio-doctor" <<'EOF'
+#!/bin/sh
+exec /usr/share/serpantinum-studio/bin/studio-doctor "$@"
+EOF
+    chmod 755 "$pkgdir/usr/bin/serpantinum-studio-doctor"
+}
