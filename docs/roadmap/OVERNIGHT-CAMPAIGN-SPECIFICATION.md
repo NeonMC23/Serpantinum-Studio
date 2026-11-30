@@ -1,5 +1,8 @@
 # Next Overnight Campaign Specification
 
+> **Project paused (2026-11-30).** This roadmap/specification is retained for a future resumption;
+> it is not an active campaign. See [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
+
 Mission: produce a **usable, visually polished bar customization product**, not more infrastructure.
 The campaign may run one extended session and must stop only when the objectives below are met or an
 external contract is genuinely missing.

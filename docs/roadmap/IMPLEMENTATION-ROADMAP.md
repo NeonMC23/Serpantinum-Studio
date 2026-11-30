@@ -1,5 +1,8 @@
 # Implementation Roadmap
 
+> **Project paused (2026-11-30).** This roadmap/specification is retained for a future resumption;
+> it is not an active campaign. See [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
+
 Organized by user-visible outcomes, not infrastructure. Each phase ends with a demonstrable product
 state and a visual gate.
 

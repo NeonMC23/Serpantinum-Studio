@@ -2,6 +2,9 @@
 
 ## Status
 
+> **Project paused (2026-11-30).** This document describes the architecture at pause. See
+> [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md) for the handover.
+
 Studio is now an **independent companion application**. It no longer requires a patched Guide or a
 modified Serpantinum source tree to launch.
 

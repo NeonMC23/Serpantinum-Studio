@@ -1,18 +1,18 @@
 # Serpantinum Studio
 
-An independent, AGPL-3.0 appearance customization extension for the Serpantinum bar, integrated as a
-page inside Serpantinum Guide.
+An independent, AGPL-3.0 appearance customization application for the Serpantinum bar. It can run
+standalone against Serpantinum configuration; a patched-Guide integration remains experimental.
 
-> **Status: Developer Preview.** Studio is functional against a development integration, but a public
-> stable release requires the upstream integration contributions (Guide provider, palette resolver,
-> preview state contract) to be merged into Serpantinum. See `docs/development/OVERNIGHT-CAMPAIGN.md`
-> for the exact state.
+> **Status: TEMPORARILY PAUSED.** Development is on hold at the owner's request. The owner is managing
+> colours manually for now. There is no active campaign, no release commitment, and no authorization to
+> continue implementation. The product is **not complete or release-ready**.
+>
+> Resumption handover: [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md).
 
 ## What it does
 
 - Registry-complete module coverage (15 modules, capability-gated).
-- Per-module visual roles: background, foreground, accent, border, hover, active, radius where the
-  renderer supports them.
+- Per-module visual roles where the host supports them; unsupported roles are hidden.
 - Preview-first workflow using Serpantinum's real module faces.
 - Versioned `.sstudio.json` themes with strict validation.
 - Snapshot / apply / verify / rollback with a ten-snapshot ring and crash recovery.
@@ -20,12 +20,14 @@ page inside Serpantinum Guide.
 
 ## Requirements
 
-- Serpantinum 2.6.x (tested against `v2.6.0`, commit `2f62c88c`).
+- Serpantinum 2.6.x (installed machine: `2.6.2`; audit baseline: `v2.6.0`).
 - Quickshell as shipped by Serpantinum.
 - POSIX shell, `coreutils`, `util-linux` (`flock`).
 - No daemon, no Rust, no Python at runtime.
 
 ## Standalone development
+
+> Development is paused. `run-dev.sh` remains functional but is not under active maintenance.
 
 ```sh
 ./run-dev.sh

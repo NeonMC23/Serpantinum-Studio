@@ -1,6 +1,11 @@
 # Project Status
 
-Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
+Date: 2026-11-30 · Branch: `main` · Status: **TEMPORARILY PAUSED**
+
+> Development is on hold at the project owner's request. This page is retained as a technical status
+> snapshot. The authoritative pause and resumption handover is
+> [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md). Do not resume implementation without an explicit
+> request.
 
 ## Authoritative state
 
@@ -11,16 +16,15 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Consolidated head | see `git log -1` on `main` |
 | Upstream reference | `ilyamiro/serpantinum` @ `v2.6.0` (`2f62c88c`); current upstream `141d791` still lacks the extension points |
 | Upstream policy | **Integration declined** — PR #645/#646 closed by maintainer; see `UPSTREAM-INTEGRATION-DECISION.md` |
-| Open upstream PRs | [#642](https://github.com/ilyamiro/serpantinum/pull/642) Guide provider (parent amended); [#645](https://github.com/ilyamiro/serpantinum/pull/645) module style resolver; [#646](https://github.com/ilyamiro/serpantinum/pull/646) preview states |
+| Upstream PRs | [#642](https://github.com/ilyamiro/serpantinum/pull/642) **open** `d61d651`; [#645](https://github.com/ilyamiro/serpantinum/pull/645) **closed** `3758470`; [#646](https://github.com/ilyamiro/serpantinum/pull/646) **closed** `71342a5` |
 | Release | None published |
 | Installed environment | Never modified by Studio |
 
 ## Native integration and full-bar preview (verified)
 
-The real patched Guide was launched with an isolated XDG configuration. Bar → Appearance resolves and
-the Studio page loads inside the Guide host; screenshot at `docs/screenshots/guide-bar-appearance.png`.
-The page no longer renders a second navigation rail beside Guide. A full-bar preview uses the real
-module faces from `bar.modules`.
+The real patched Guide was launched with an isolated XDG configuration. Bar → Appearance resolved and
+the Studio page loaded inside the Guide host; screenshot at `docs/screenshots/guide-bar-appearance.png`.
+This works only in a patched checkout; upstream does not support it and closed the related contracts.
 
 ## Latest interface work (2026-11-30)
 
@@ -48,8 +52,7 @@ theme-editor screens were not captured at 1.25/1.5 scale or in a light palette.
 - PR-3 (#646): `previewState` + `previewHovered`/`previewActive`; adopted in Wi-Fi, volume, battery and
   keyboard layout, with hover on Wi-Fi/keyboard. Studio scenario controls activate only when the probe
   finds the contract. Runtime verification is pending.
-- Native Bar → Appearance navigation is implemented in PR #642 but not exercised in a live patched
-  Guide.
+- Native Bar → Appearance navigation works only in a patched checkout; upstream support was declined.
 
 ## What does not work yet
 
@@ -82,11 +85,11 @@ desktop review, no AUR build. Stable V1 additionally requires merged integration
 
 | Blocker | Owner | Next action |
 |---|---|---|
-| PR-1 review/merge | Upstream maintainer | Await review; keep branch |
-| PR-2 implementation | Studio project | Implement resolver migration with visual fixtures |
-| PR-3 implementation | Studio project | Implement preview state contract after PR-2 |
-| Desktop visual review | User | Deferred |
-| AUR build validation | Studio project | Build in a clean Arch environment |
+| Project paused | Project owner | No action until explicitly resumed |
+| Upstream declined contracts (PR #645/#646 closed) | External | Requires a new product decision |
+| Module colours / preview states on stock 2.6.2 | Studio project | Blocked without a host contract |
+| AUR build validation | Studio project | Paused |
+| Visual review | User | Deferred |
 
 ## Final product direction (Phase 1.1)
 
