@@ -10,7 +10,7 @@ Date: 2026-11-30 · Branch: `main` · Status: **Developer Preview**
 | Default branch | `main` |
 | Consolidated head | see `git log -1` on `main` |
 | Upstream reference | `ilyamiro/serpantinum` @ `v2.6.0` (`2f62c88c`); current upstream `141d791` still lacks the extension points |
-| Open upstream PR | [#642](https://github.com/ilyamiro/serpantinum/pull/642) — Guide provider, open, mergeable; needs `parent` amendment for Bar → Appearance |
+| Open upstream PRs | [#642](https://github.com/ilyamiro/serpantinum/pull/642) Guide provider (parent amended); [#645](https://github.com/ilyamiro/serpantinum/pull/645) module style resolver; [#646](https://github.com/ilyamiro/serpantinum/pull/646) preview states |
 | Release | None published |
 | Installed environment | Never modified by Studio |
 
@@ -32,10 +32,22 @@ theme-editor screens were not captured at 1.25/1.5 scale or in a light palette.
 - Transactions: snapshot, journal, compare-and-swap write, read-back verification, three-way restore, crash recovery, ten-snapshot retention.
 - `studio-doctor` diagnostics and provider repair; per-user install/uninstall; deterministic tarball.
 
+## Runtime integration status
+
+- PR-2 (#645): resolver + adoption in kb, wifi, bt, vol, bat (background), sysmon, left, weather, tray,
+  timedate (pill), media (button fill), workspaces (pills). Roles not consumed by a face are removed from
+  Studio's manifest. A runtime test against a shell with PR-2 applied has **not** been performed.
+- PR-3 (#646): `previewState` + `previewHovered`/`previewActive`; adopted in Wi-Fi, volume, battery and
+  keyboard layout, with hover on Wi-Fi/keyboard. Studio scenario controls activate only when the probe
+  finds the contract. Runtime verification is pending.
+- Native Bar → Appearance navigation is implemented in PR #642 but not exercised in a live patched
+  Guide.
+
 ## What does not work yet
 
-- Per-module colours on vanilla Serpantinum: requires PR-2 (not implemented).
-- Synthetic preview states: requires PR-3 (not implemented).
+- Per-module colours on vanilla Serpantinum: requires PR-2.
+- Synthetic preview states: requires PR-3.
+- Border/radius roles are not consumed by faces; Studio no longer offers them.
 - Guide entry: requires PR-1 (open, unmerged).
 - Runtime reload confirmation: no supported query interface; `applied`/`reloaded` are never claimed.
 - Desktop visual validation: postponed by the owner.

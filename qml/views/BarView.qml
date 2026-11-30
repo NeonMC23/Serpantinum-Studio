@@ -147,6 +147,11 @@ Item {
                             color: backend.uiSubtext
                             font.pixelSize: 9
                         }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: backend.setVariant(backend.selectedModule, modelData)
+                        }
                     }
                 }
             }
@@ -253,6 +258,26 @@ Item {
             Layout.fillHeight: true
             spacing: 8
 
+            RowLayout {
+                Layout.fillWidth: true
+                visible: backend.previewPresent && backend.scenarios(backend.selectedModule).length > 0
+                spacing: 4
+                Label { text: "State"; color: backend.uiSubtext; font.pixelSize: 9 }
+                Repeater {
+                    model: backend.previewPresent ? backend.scenarios(backend.selectedModule) : []
+                    delegate: Button {
+                        text: modelData
+                        font.pixelSize: 9
+                        checkable: true
+                        checked: backend.previewScenario === modelData
+                        onClicked: backend.setScenario(backend.selectedModule, modelData)
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Button { text: "Hover"; font.pixelSize: 9; checkable: true; checked: backend.previewHovered; onClicked: backend.previewHovered = checked }
+                Button { text: "Active"; font.pixelSize: 9; checkable: true; checked: backend.previewActive; onClicked: backend.previewActive = checked }
+            }
+
             PreviewHost {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 240
@@ -260,6 +285,9 @@ Item {
                 moduleId: backend.selectedModule
                 face: barView.current ? barView.current.face : ""
                 paletteOverride: backend.previewPalette
+                previewState: backend.previewState
+                previewHovered: backend.previewHovered
+                previewActive: backend.previewActive
             }
 
             Label {

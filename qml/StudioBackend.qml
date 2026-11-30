@@ -45,6 +45,10 @@ Item {
     property string importPath: ""
     property string importStatus: ""
     property bool importLegacy: false
+    property string previewScenario: ""
+    property bool previewHovered: false
+    property bool previewActive: false
+    property var previewState: null
 
     property string transactionState: "idle"
     property string lastOutcome: ""
@@ -125,7 +129,7 @@ Item {
         var version = (readView(versionView) || "").trim();
         if (version !== "") shellVersion = version;
         var faceText = readView(faceBaseView);
-        resolverPresent = faceText.indexOf("BarStyleResolver") !== -1 || faceText.indexOf("moduleStyle(") !== -1 || faceText.indexOf("moduleColor(") !== -1;
+        resolverPresent = faceText.indexOf("styleResolverVersion") !== -1 || faceText.indexOf("BarStyleResolver") !== -1 || faceText.indexOf("moduleStyle(") !== -1;
         previewPresent = faceText.indexOf("previewState") !== -1 || readView(previewWidgetView).indexOf("previewState") !== -1;
         providerPresent = readView(providerView).indexOf("\"studio\"") !== -1;
         if (manifest) {
@@ -247,6 +251,49 @@ Item {
         if (globalDraft.blur !== undefined) desired["theme.blurBackground"] = !!globalDraft.blur;
         if (globalDraft.blurStyle !== undefined) desired["theme.blurStyle"] = globalDraft.blurStyle;
         applyDesired(desired, "apply-global");
+    }
+
+    function scenarios(moduleId) {
+        if (!previewPresent) return [];
+        var info = moduleInfo(moduleId);
+        return info ? info.previewStates : [];
+    }
+
+    function previewStateFor(moduleId, scenario) {
+        if (moduleId === "wifi") {
+            if (scenario === "connected") return { enabled: true, status: "Connected", ssid: "Home-WiFi", icon: "󰤨" };
+            if (scenario === "weak") return { enabled: true, status: "Weak", ssid: "Home-WiFi", icon: "󰤪" };
+            if (scenario === "disconnected") return { enabled: true, status: "Disconnected", ssid: "", icon: "󰤪" };
+            if (scenario === "off") return { enabled: false, status: "Off", ssid: "", icon: "󰤮" };
+        } else if (moduleId === "vol") {
+            if (scenario === "muted") return { muted: true, volume: 0 };
+            if (scenario === "low") return { muted: false, volume: 20 };
+            if (scenario === "half") return { muted: false, volume: 50 };
+            if (scenario === "max") return { muted: false, volume: 100 };
+        } else if (moduleId === "bat") {
+            if (scenario === "low") return { percent: 20, charging: false };
+            if (scenario === "charging") return { percent: 45, charging: true };
+            if (scenario === "full") return { percent: 100, charging: false };
+            if (scenario === "critical") return { percent: 5, charging: false };
+        } else if (moduleId === "kb") {
+            if (scenario === "default") return { layout: "us" };
+            if (scenario === "caps") return { layout: "US", capsLock: true };
+            if (scenario === "num") return { layout: "US", numLock: true };
+            if (scenario === "alt-layout") return { layout: "fr" };
+        }
+        return null;
+    }
+
+    function setScenario(moduleId, scenario) {
+        previewScenario = scenario;
+        previewState = previewStateFor(moduleId, scenario);
+    }
+
+    function clearScenario() {
+        previewScenario = "";
+        previewState = null;
+        previewHovered = false;
+        previewActive = false;
     }
 
     function setVariant(moduleId, variant) {

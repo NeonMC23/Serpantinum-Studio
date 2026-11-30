@@ -8,6 +8,9 @@ Item {
     property string moduleId: ""
     property string face: ""
     property var paletteOverride: ({})
+    property var previewState: null
+    property bool previewHovered: false
+    property bool previewActive: false
 
     readonly property var info: backend && backend.moduleInfo ? backend.moduleInfo(moduleId) : null
     readonly property bool hasFace: face !== ""
@@ -101,7 +104,9 @@ Item {
         property bool distinctPills: false
         property bool moduleActive: true
         property string orientation: "horizontal"
-        property var previewState: null
+        property var previewState: host.previewState
+        property bool previewHovered: host.previewHovered
+        property bool previewActive: host.previewActive
         property var paletteOverride: host.paletteOverride
         property var barWindow: QtObject {
             property bool startupCascadeFinished: true
